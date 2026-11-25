@@ -133,8 +133,17 @@ class Browser
         {
           body: deep_root_html(page),
           status: page.network.status,
+          error: nil,
           content_type: page.evaluate("document.contentType"),
           current_url: Link.normalize(page.current_url)
+        }
+      rescue Ferrum::StatusError, Ferrum::TimeoutError => error
+        {
+          body: nil,
+          status: page.network.status,
+          error: { type: error.class.name, message: error.message },
+          content_type: nil,
+          current_url: nil
         }
       end
     end
