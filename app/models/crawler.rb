@@ -28,9 +28,23 @@ class Crawler
   end
 
   def create_page!(href)
-    html = root_page_html if href == root
+    return Page.new(url: href, root:, html: root_page_html) if href == root
 
-    Page.new(url: href, root: root, html: html)
+    fetch_page(href)
+  end
+
+  def fetch_page(href)
+    response = Browser.get(href)
+
+    Page.new(
+      url: href,
+      root:,
+      html: response[:body],
+      actual_url: response[:current_url],
+      status: response[:status],
+      content_type: response[:content_type],
+      error: response[:error]
+    )
   end
 
   def get_page

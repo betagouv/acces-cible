@@ -23,7 +23,9 @@ class FindAccessibilityPageService
         requested_url: page.url,
         current_url: page.actual_url,
         html: page.html,
-        status: page.status
+        status: page.status,
+        error: page.error,
+        content_type: page.content_type
       )
 
       @audit.update!(accessibility_page_url: page.actual_url)

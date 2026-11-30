@@ -19,6 +19,8 @@ RSpec.describe FindAccessibilityPageService do
                       actual_url: matching_page_url,
                       html: matching_page_html,
                       status: 200,
+                      error: nil,
+                      content_type: "text/html",
                       headings: Checks::AccessibilityPageHeading.expected_headings.first(2))
     end
     let(:crawler) { instance_double(Crawler) }
@@ -46,7 +48,8 @@ RSpec.describe FindAccessibilityPageService do
                                                                          requested_url: matching_page_url,
                                                                          current_url: matching_page_url,
                                                                          html: matching_page_html,
-                                                                         status: 200
+                                                                         status: 200,
+                                                                         content_type: "text/html"
                                                                        )
       end
     end
