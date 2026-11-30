@@ -46,9 +46,8 @@ module AuditsOrdering
     column = params.fetch(:sort, {}).keys.first
     column = DEFAULT_COLUMN unless sortable_column?(column)
     direction = params.dig(:sort, column).presence_in(%w[asc desc]) || DEFAULT_DIRECTION
-    nulls_direction = direction == "asc" ? "FIRST" : "LAST"
 
-    scope.left_joins(user: :team).order(Arel.sql("#{column_value(column)} #{direction} NULLS #{nulls_direction}"), id: direction)
+    scope.left_joins(user: :team).order(Arel.sql("#{column_value(column)} #{direction} NULLS LAST"), id: direction)
   end
 
   def site_value

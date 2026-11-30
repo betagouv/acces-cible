@@ -1,7 +1,7 @@
 <%= render "audits/modals/columns" %>
 <%= render "audits/modals/filters" %>
 <%= turbo_stream_from [current_user.team, :sites] %>
-<% history_options =[[t(".all_audits"), "all"], [t(".latest_audits"), "latest"]] %>
+<% history_options = [[t(".all_audits"), "all"], [t(".latest_audits"), "latest"]] %>
 <% scope_options = [[t(".scope_me"), "me"], [t(".scope_team", organization: current_user.team.organization_label), "team"]] %>
 
 <% content_for :breadcrumb do %>
@@ -56,20 +56,20 @@
                        id: "filter_history", class: "fr-select", data: { action: "change->autosubmit#submit" } %>
       </div>
     </div>
-
-    <div class="fr-col-12 fr-col-md-3">
-      <%= dsfr_button(label: t(".more_filters"), icon: "filter-line", level: :secondary, html_attributes: { type: :button, "data-fr-opened": false, "aria-controls": "filters-modal" }) %>
-    </div>
   </div>
 <% end %>
 
 
 <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom fr-mb-2w">
-  <div class="fr-col-2">
-    <%= dsfr_button(label: t(".displayed_columns"), icon: "table-line", level: :secondary, size: :sm, html_attributes: { class: "fr-mt-1w", "data-fr-opened": false, "aria-controls": "columns-modal" }) %>
+  <div class="fr-col-auto">
+    <%= dsfr_button(label: t(".displayed_columns"), icon: "table-line", level: :secondary, size: :sm, html_attributes: { "data-fr-opened": false, "aria-controls": "columns-modal" }) %>
   </div>
 
-  <div class="fr-col-2">
+  <div class="fr-col-auto">
+    <%= dsfr_button(label: t(".more_filters"), icon: "filter-line", level: :secondary, size: :sm, html_attributes: { type: :button, "data-fr-opened": false, "aria-controls": "filters-modal" }) %>
+  </div>
+
+  <div class="fr-col-auto">
     <%= link_to t(".export_to_csv"), csv_export_audits_path(format: :csv, filter: params[:filter]&.permit(:scope, :tag_id, :q, :history, AuditColumns::FILTERABLE.index_with { [] })), class: icon_class("file-download", line: true, btn: :secondary, side: :left, size: :sm), data: { "turbo-prefetch": false } %>
   </div>
 </div>

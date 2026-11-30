@@ -9,9 +9,9 @@
           <% filter_columns = group_columns & AuditColumns::FILTERABLE %>
           <% next if filter_columns.empty? %>
           <h2 class="fr-h6 fr-mb-1w"><%= t("audits.modals.columns.groups.#{group}") %></h2>
-          <hr class="fr-hr fr-col-8 fr-mb-2w">
+          <hr class="fr-hr fr-col-8 fr-pb-2w">
           <% filter_columns.each do |column| %>
-            <fieldset class="fr-fieldset fr-mb-2w">
+            <fieldset class="fr-fieldset">
               <legend class="fr-fieldset__legend fr-text--bold fr-pb-0 fr-mb-1v"><%= t("audits.index.columns.#{column}") %></legend>
               <% audit_filter_options(column).each do |label, value| %>
                 <% id = "filter_#{column}_#{value}" %>

@@ -3,36 +3,13 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "4ab04b68b5dc067237cf1cf7a628b913a0b0859c293b701f9ec36faba15158c5",
-      "check_name": "SQL",
-      "message": "Possible SQL injection",
-      "file": "app/controllers/concerns/audits_ordering.rb",
-      "line": 51,
-      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "Arel.sql(\"#{column_value((params.fetch(:sort, {}).keys.first or \"last_audit_at\"))} #{(:BRAKEMAN_SAFE_LITERAL or \"desc\")} NULLS #{(\"FIRST\" or \"LAST\")}\")",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "AuditsOrdering",
-        "method": "order_audits"
-      },
-      "user_input": "params.fetch(:sort, {}).keys.first",
-      "confidence": "High",
-      "cwe_id": [
-        89
-      ],
-      "note": ""
-    },
-    {
-      "warning_type": "SQL Injection",
-      "warning_code": 0,
-      "fingerprint": "b9f9e132c52bb3b95e4b811dec9798a7e282a5772a71acc9b6eb1225f60636f3",
+      "fingerprint": "a3ee9164497b24515355eb129323a222c34000d9790da8021623d6337293ddae",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/controllers/concerns/audits_filtering.rb",
-      "line": 34,
+      "line": 35,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "filter_by_tag(filter_by_query(scope)).where(\"#{filter_value(:BRAKEMAN_SAFE_LITERAL)} IN (?)\", params.dig(:filter, :BRAKEMAN_SAFE_LITERAL))",
+      "code": "filter_by_tag(filter_by_query(scope)).where(\"#{filter_value(:BRAKEMAN_SAFE_LITERAL)} IN (?)\", ([params.dig(:filter, :BRAKEMAN_SAFE_LITERAL)].flatten & helpers.audit_filter_options(:BRAKEMAN_SAFE_LITERAL).map do\n value.to_s\n end))",
       "render_path": null,
       "location": {
         "type": "method",
@@ -64,6 +41,29 @@
       },
       "user_input": "association",
       "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": ""
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "c7d3bbeaeba601719783f1cd7cca7c1b80f7781558de1d028e5e8626ef4abf92",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/concerns/audits_ordering.rb",
+      "line": 50,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{column_value((params.fetch(:sort, {}).keys.first or \"last_audit_at\"))} #{(:BRAKEMAN_SAFE_LITERAL or \"desc\")} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "AuditsOrdering",
+        "method": "order_audits"
+      },
+      "user_input": "params.fetch(:sort, {}).keys.first",
+      "confidence": "High",
       "cwe_id": [
         89
       ],

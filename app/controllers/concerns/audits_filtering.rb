@@ -30,8 +30,9 @@ module AuditsFiltering
     scope = filter_by_tag(scope)
 
     AuditColumns::FILTERABLE.each do |column|
-      values = params.dig(:filter, column)
-      scope = scope.where("#{filter_value(column)} IN (?)", values) if values.present?
+      options = helpers.audit_filter_options(column).map { |_label, value| value.to_s }
+      values = [params.dig(:filter, column)].flatten & options
+      scope = scope.where("#{filter_value(column)} IN (?)", values) if values.any?
     end
 
     scope
