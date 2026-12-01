@@ -54,6 +54,35 @@ RSpec.describe FindAccessibilityPageService do
       end
     end
 
+    context "when several pages are crawled" do
+      let(:blocked_page) do
+        Page.new(url: "https://example.com/declaration", status: 403,
+                 error: { type: "Ferrum::StatusError", message: "Request to https://example.com/declaration failed (net::ERR_HTTP_RESPONSE_CODE_FAILURE)" })
+      end
+
+      let(:contact_page) { Page.new(url: "https://example.com/contact", status: 200, html: "<h1>Contact</h1>") }
+
+      it "keeps only the found page as the accessibility snapshot" do
+        allow(crawler).to receive(:find_page).and_yield(blocked_page).and_yield(matching_page).and_return(matching_page)
+
+        described_class.new(audit)
+
+        expect(audit.page_snapshots.where.not(kind: "home").pluck(:kind, :requested_url)).to eq(
+          [["accessibility", matching_page_url]]
+        )
+      end
+
+      it "keeps the last crawled page as a candidate when no page is found" do
+        allow(crawler).to receive(:find_page).and_yield(contact_page).and_yield(blocked_page).and_return(nil)
+
+        described_class.new(audit)
+
+        expect(audit.page_snapshots.where.not(kind: "home").pluck(:kind, :requested_url, :status)).to eq(
+          [["accessibility_candidate", "https://example.com/declaration", 403]]
+        )
+      end
+    end
+
     context "when prioritizing links" do
       let(:home_page_html) do
         <<-HTML

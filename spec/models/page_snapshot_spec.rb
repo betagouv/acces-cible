@@ -10,7 +10,7 @@ RSpec.describe PageSnapshot do
   end
 
   describe "enums" do
-    it { is_expected.to define_enum_for(:kind).with_values(home: "home", accessibility: "accessibility").backed_by_column_of_type(:string) }
+    it { is_expected.to define_enum_for(:kind).with_values(home: "home", accessibility: "accessibility", accessibility_candidate: "accessibility_candidate").backed_by_column_of_type(:string) }
   end
 
   describe "#auditable?" do

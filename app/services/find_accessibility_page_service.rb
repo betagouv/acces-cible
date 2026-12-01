@@ -17,19 +17,8 @@ class FindAccessibilityPageService
 
     return if page.nil?
 
-    Rails.logger.silence do
-      @audit.page_snapshots.find_or_create_by!(
-        kind: "accessibility",
-        requested_url: page.url,
-        current_url: page.actual_url,
-        html: page.html,
-        status: page.status,
-        error: page.error,
-        content_type: page.content_type
-      )
-
-      @audit.update!(accessibility_page_url: page.actual_url)
-    end
+    save_snapshot(page, @audit, "accessibility")
+    @audit.update!(accessibility_page_url: page.actual_url)
   end
 
   private
@@ -42,12 +31,28 @@ class FindAccessibilityPageService
 
   def find_page(crawler, queue, audit)
     crawler.find_page do |current_page|
+      save_snapshot(current_page, audit, "accessibility_candidate")
+
       if required_headings_present?(current_page) || declaration_in_text?(current_page)
         true
       else
         enqueue_children(current_page, queue, audit)
         false
       end
+    end
+  end
+
+  def save_snapshot(page, audit, kind)
+    Rails.logger.silence do
+      audit.page_snapshots.find_or_initialize_by(kind: "accessibility_candidate").update!(
+        kind:,
+        requested_url: page.url,
+        current_url: page.actual_url,
+        html: page.html,
+        status: page.status,
+        error: page.error,
+        content_type: page.content_type
+      )
     end
   end
 

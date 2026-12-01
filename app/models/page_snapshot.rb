@@ -1,7 +1,7 @@
 class PageSnapshot < ApplicationRecord
   belongs_to :audit
 
-  enum :kind, { home: "home", accessibility: "accessibility" }
+  enum :kind, { home: "home", accessibility: "accessibility", accessibility_candidate: "accessibility_candidate" }
 
   def responded?
     status.present?
