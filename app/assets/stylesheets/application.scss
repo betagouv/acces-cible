@@ -248,6 +248,11 @@ main .fr-link {
   }
 }
 
+.score-value {
+  display: inline-block;
+  min-width: 3ch;
+}
+
 .bordered-card {
   @extend .rounded;
   height: 100%;

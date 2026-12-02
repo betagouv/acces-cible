@@ -3,6 +3,29 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
+      "fingerprint": "a3ee9164497b24515355eb129323a222c34000d9790da8021623d6337293ddae",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/concerns/audits_filtering.rb",
+      "line": 35,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "filter_by_tag(filter_by_query(scope)).where(\"#{filter_value(:BRAKEMAN_SAFE_LITERAL)} IN (?)\", ([params.dig(:filter, :BRAKEMAN_SAFE_LITERAL)].flatten & helpers.audit_filter_options(:BRAKEMAN_SAFE_LITERAL).map do\n value.to_s\n end))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "AuditsFiltering",
+        "method": "filter_audits"
+      },
+      "user_input": "filter_value(:BRAKEMAN_SAFE_LITERAL)",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": ""
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
       "fingerprint": "c4cad965475b6097943e188932e000414d4bc34d7a9b5826abdcf5ab14bd684e",
       "check_name": "SQL",
       "message": "Possible SQL injection",
@@ -18,6 +41,29 @@
       },
       "user_input": "association",
       "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": ""
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "c7d3bbeaeba601719783f1cd7cca7c1b80f7781558de1d028e5e8626ef4abf92",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/concerns/audits_ordering.rb",
+      "line": 50,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{column_value((params.fetch(:sort, {}).keys.first or \"last_audit_at\"))} #{(:BRAKEMAN_SAFE_LITERAL or \"desc\")} NULLS LAST\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "AuditsOrdering",
+        "method": "order_audits"
+      },
+      "user_input": "params.fetch(:sort, {}).keys.first",
+      "confidence": "High",
       "cwe_id": [
         89
       ],
@@ -45,40 +91,7 @@
         89
       ],
       "note": ""
-    },
-    {
-      "warning_type": "Cross-Site Scripting",
-      "warning_code": 4,
-      "fingerprint": "dcb745dd478afa32acb900debefbd57868e3a0635c37699e937461a2e16b522e",
-      "check_name": "LinkToHref",
-      "message": "Potentially unsafe model attribute in `link_to` href",
-      "file": "app/views/sites/_site.html.erb",
-      "line": 9,
-      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
-      "code": "link_to((Unresolved Model).new.normalized_url.truncate(35, :separator => /\\W/), (Unresolved Model).new.url, :target => :_blank, :title => (unless ((Unresolved Model).new.normalized_url.truncate(35, :separator => /\\W/) == (Unresolved Model).new.normalized_url) then\n  (Unresolved Model).new.normalized_url\nend))",
-      "render_path": [
-        {
-          "type": "template",
-          "name": "sites/index",
-          "line": 38,
-          "file": "app/views/sites/index.html.erb",
-          "rendered": {
-            "name": "sites/_site",
-            "file": "app/views/sites/_site.html.erb"
-          }
-        }
-      ],
-      "location": {
-        "type": "template",
-        "template": "sites/_site"
-      },
-      "user_input": "(Unresolved Model).new.url",
-      "confidence": "Weak",
-      "cwe_id": [
-        79
-      ],
-      "note": ""
     }
   ],
-  "brakeman_version": "8.0.5"
+  "brakeman_version": "8.1.0"
 }
