@@ -6,6 +6,7 @@ class Crawler
     @crawl_up_to = crawl_up_to || MAX_CRAWLED_PAGES
     @root_page_html = root_page_html
     @queue = queue || [Link.normalize(root)]
+    puts "[Queue size for #{root}]: #{@queue.size}"
     @crawled = []
   end
 
