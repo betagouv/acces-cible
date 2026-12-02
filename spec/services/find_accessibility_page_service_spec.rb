@@ -98,7 +98,7 @@ RSpec.describe FindAccessibilityPageService do
         HTML
       end
 
-      let(:expected_link_list) { %w[https://example.com/declaration-accessibilite https://example.com/declaration https://example.com/accessibilite https://example.com/RGAA] }
+      let(:expected_link_list) { %w[https://example.com/declaration-accessibilite https://example.com/accessibilite https://example.com/declaration https://example.com/RGAA] }
 
       it "prioritizes links correctly in the crawler" do
         allow(crawler).to receive(:find_page).and_return(nil)
@@ -175,6 +175,65 @@ RSpec.describe FindAccessibilityPageService do
       end
     end
 
+    context "when a crawled page is not the declaration" do
+      let(:audit) { create(:audit, :without_checks, site:, home_page_url: "https://www.example.com/redirection") }
+      let(:home_page_html) { "" }
+      let(:crawled_page) { Page.new(url: "https://example.com/a", html: crawled_page_html) }
+      let(:crawled_page_html) do
+        <<-HTML
+          <a href="https://example.com/">Accessibilité</a>
+          <a href="https://example.com/redirection">Accessibilité</a>
+          <a href="https://example.com/a">Accessibilité</a>
+          <a href="https://example.com/a11y">Accessibilité</a>
+        HTML
+      end
+
+      it "does not enqueue home, redirection and page url" do
+        allow(crawler).to receive(:find_page) do |&block|
+          block.call(crawled_page)
+          nil
+        end
+
+        described_class.new(audit)
+
+        expect(Crawler).to have_received(:new).with(audit.home_page_url, root_page_html: home_page_html, queue: ["https://example.com/a11y"])
+      end
+    end
+
+    context "when a crawled external page is not the declaration" do
+      let(:home_page_html) { "" }
+      let(:crawled_page) { Page.new(url: "https://external.example.org/a", root: root_url, html: crawled_page_html) }
+      let(:crawled_page_html) { '<a href="https://external.example.org/accessibilite">Accessibilité : totalement conforme</a>' }
+
+      it "does not enqueue its links" do
+        allow(crawler).to receive(:find_page) do |&block|
+          block.call(crawled_page)
+          nil
+        end
+
+        described_class.new(audit)
+
+        expect(Crawler).to have_received(:new).with(root_url, root_page_html: home_page_html, queue: [])
+      end
+    end
+
+    context "when the homepage contains a link to a blocked domain" do
+      let(:home_page_html) do
+        <<-HTML
+          <a href="https://twitter.com/share?url=https://example.com/accessibilite">Partager sur Twitter</a>
+          <a href="/accessibilite">Accessibilité</a>
+        HTML
+      end
+
+      it "excludes the link" do
+        allow(crawler).to receive(:find_page).and_return(nil)
+
+        described_class.new(audit)
+
+        expect(Crawler).to have_received(:new).with(root_url, root_page_html: home_page_html, queue: ["https://example.com/accessibilite"])
+      end
+    end
+
     it "does nothing if no page is found" do
       allow(crawler).to receive(:find_page).and_return(nil)
 
@@ -182,33 +241,6 @@ RSpec.describe FindAccessibilityPageService do
 
       expect(audit.reload.accessibility_page_url).to be_nil
       expect(audit.page_snapshots.where(kind: "accessibility")).to be_empty
-    end
-  end
-
-  describe "#enqueue_children" do
-    let(:service) { described_class.allocate }
-
-    let(:audit) { create(:audit, :without_checks, site:, home_page_url: "https://www.example.com/redirection") }
-    let(:queue) { [] }
-    let(:page) { instance_double(Page, url: "https://example.com/a") }
-    let(:links) do
-      [
-        Link.new(href: "https://example.com/", text: "home url"),
-        Link.new(href: "https://example.com/redirection", text: "redirection url"),
-        Link.new(href: "https://example.com/a11y", text: "a11y"),
-        Link.new(href: "https://example.com/a", text: "ah")
-      ]
-    end
-
-    before do
-      allow(page).to receive(:links).and_return(links)
-      allow(service).to receive(:links_by_priority) { |incoming_links| incoming_links }
-    end
-
-    it "does not enqueues home, redirection and page url" do
-      service.send(:enqueue_children, page, queue, audit)
-
-      expect(queue).to eq(["https://example.com/a11y"])
     end
   end
 
