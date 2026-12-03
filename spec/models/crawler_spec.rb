@@ -36,6 +36,7 @@ RSpec.describe Crawler do
     let(:root_page) { instance_double(Page, internal_links: [link1, link2], title: "Root") }
 
     before do
+      allow(Browser).to receive(:get).and_return({})
       allow(Page).to receive(:new)
                        .with(url: root_url, root: root_url, html: nil)
                        .and_return(root_page)
@@ -63,7 +64,7 @@ RSpec.describe Crawler do
 
       before do
         allow(Page).to receive(:new)
-                         .with(url: link1.href, root: root_url, html: nil)
+                         .with(url: link1.href, root: root_url, html: nil, actual_url: nil, status: nil, content_type: nil, error: nil)
                          .and_return(target_page)
       end
 
@@ -89,6 +90,52 @@ RSpec.describe Crawler do
 
         result = crawler.find_page { |page| page.title == "Target" }
         expect(result).to be_nil
+      end
+    end
+
+    context "when the page is fetched" do
+      let(:crawler) { described_class.new(root_url, queue: [link1.href]) }
+      let(:found_page) { crawler.find_page { |page| page.url == link1.href } }
+
+      before do
+        allow(Page).to receive(:new).and_call_original
+        allow(Browser).to receive(:get)
+                            .with(link1.href)
+                            .and_return({ body: "<html></html>", status: 200, content_type: "text/html", current_url: "https://example.com/redirected" })
+      end
+
+      it "builds the page from the browser response" do
+        expect(found_page).to have_attributes(html: "<html></html>", actual_url: "https://example.com/redirected", status: 200, content_type: "text/html")
+      end
+    end
+
+    context "when the browser returns an error" do
+      let(:error) { { type: "Ferrum::StatusError", message: "Request to #{link1.href} failed (net::ERR_HTTP_RESPONSE_CODE_FAILURE)" } }
+      let(:crawler) { described_class.new(root_url, queue: [link1.href]) }
+      let(:found_page) { crawler.find_page { |page| page.url == link1.href } }
+
+      before do
+        allow(Page).to receive(:new).and_call_original
+        allow(Browser).to receive(:get)
+                            .with(link1.href)
+                            .and_return({ status: 404, error: })
+      end
+
+      it "keeps the error on the page" do
+        expect(found_page.error).to eq(error)
+      end
+    end
+
+    context "when the page is the root" do
+      let(:crawler) { described_class.new(root_url, root_page_html: "<html></html>") }
+
+      before do
+        allow(Page).to receive(:new).and_call_original
+      end
+
+      it "uses the root page html without fetching it" do
+        crawler.find_page { |page| page.url == root_url }
+        expect(Browser).not_to have_received(:get)
       end
     end
   end

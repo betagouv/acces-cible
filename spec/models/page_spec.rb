@@ -117,28 +117,6 @@ RSpec.describe Page do
     end
   end
 
-  describe "#fetch" do
-    let(:body) { nil }
-
-    before do
-      allow(Browser).to receive(:get)
-                          .with(normalized_url)
-                          .and_return({ body:, status: 200, content_type:, current_url: normalized_url })
-    end
-
-    it "fetches the page content" do
-      expect(page.html).to be_nil
-    end
-
-    context "when the response is not HTML" do
-      let(:content_type) { "application/pdf" }
-
-      it "raises InvalidTypeError" do
-        expect { page }.to raise_error(Page::InvalidTypeError, /Not an HTML page.*application\/pdf/)
-      end
-    end
-  end
-
   describe "#dom" do
     it "returns a Nokogiri::HTML document" do
       expect(page.dom).to be_a(Nokogiri::HTML::Document)

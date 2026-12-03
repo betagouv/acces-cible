@@ -5,26 +5,26 @@ class Page
   MAIL_TO_SELECTOR = "a[href^=mailto]".freeze
   MAIL_PATTERN = /(?:[a-zA-Z0-9._%+-]+(?:@|\(at\))[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/
 
-  class InvalidTypeError < StandardError
-    def initialize(url, content_type)
-      super("Not an HTML page: #{url} (Content-Type: #{content_type})")
-    end
-  end
-
   class ParseError < StandardError
     def initialize(url, message)
       super("Failed to parse HTML from #{url}: #{message}")
     end
   end
 
-  attr_reader :url, :root, :status, :html, :actual_url
+  attr_reader :url, :root, :html, :actual_url, :status, :content_type, :error
 
-  def initialize(url:, root: nil, html: nil)
+  def self.html_content_type?(content_type)
+    content_type.present? && content_type.include?("text/html")
+  end
+
+  def initialize(url:, root: nil, html: nil, actual_url: nil, status: nil, content_type: nil, error: nil)
     @url = Link.normalize(url)
     @root = root ? Link.normalize(root) : Link.root_from(url)
     @html = html
-
-    html.present? ? setup_page_data : fetch_page_data
+    @actual_url = actual_url || @url
+    @status = status
+    @content_type = content_type
+    @error = error
   end
 
   def parsed_root
@@ -67,10 +67,6 @@ class Page
     "#<#{self.class.name} @url=#{url.inspect} @title=#{title}>"
   end
 
-  def success?
-    status == Rack::Utils::SYMBOL_TO_STATUS_CODE[:ok]
-  end
-
   def dom
     @dom ||= Nokogiri::HTML(html).tap do |document|
       document.css(NON_CONTENT_ELEMENTS).each(&:remove)
@@ -110,22 +106,6 @@ class Page
     path_extension = File.extname(uri.path).downcase
     Browser::FILE_EXTENSIONS.include?(path_extension) ||
       skip_files && Browser::DOCUMENT_EXTENSIONS.include?(path_extension)
-  end
-
-  def setup_page_data
-    @actual_url = @url
-    @status = 200
-    @content_type = "text/html"
-  end
-
-  def is_html_page?
-    @content_type && @content_type.include?("text/html")
-  end
-
-  def fetch_page_data
-    @actual_url, @status, @content_type, @html = Browser.get(url.to_s).values_at(:current_url, :status, :content_type, :body)
-
-    raise InvalidTypeError.new(url, @content_type) unless is_html_page?
   end
 
   def dom_headings
