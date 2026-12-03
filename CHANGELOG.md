@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.3.0](https://github.com/betagouv/acces-cible/compare/v3.2.0...v3.3.0) (2026-12-03)
+
+
+### Features
+
+* Add advanced filters for audits ([#831](https://github.com/betagouv/acces-cible/issues/831)) ([2b2e464](https://github.com/betagouv/acces-cible/commit/2b2e464208283d37fbb0992e072ff2adcb55bb91))
+
+
+### Miscellaneous
+
+* store the http status code and the net error ([#833](https://github.com/betagouv/acces-cible/issues/833)) ([2df873e](https://github.com/betagouv/acces-cible/commit/2df873e28bb5e0783499d9e5fa4f71c9efa925a6))
+
 ## [3.2.0](https://github.com/betagouv/acces-cible/compare/v3.1.0...v3.2.0) (2026-11-24)
 
 
