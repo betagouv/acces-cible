@@ -175,6 +175,23 @@ RSpec.describe FindAccessibilityPageService do
       end
     end
 
+    context "when the homepage contains a share link to a blocked domain" do
+      let(:home_page_html) do
+        <<-HTML
+          <a href="https://twitter.com/share?url=https://example.com/accessibilite">Partager sur Twitter</a>
+          <a href="/accessibilite">Accessibilité</a>
+        HTML
+      end
+
+      it "leaves the share link out of the queue" do
+        allow(crawler).to receive(:find_page).and_return(nil)
+
+        described_class.new(audit)
+
+        expect(Crawler).to have_received(:new).with(root_url, root_page_html: home_page_html, queue: ["https://example.com/accessibilite"])
+      end
+    end
+
     it "does nothing if no page is found" do
       allow(crawler).to receive(:find_page).and_return(nil)
 

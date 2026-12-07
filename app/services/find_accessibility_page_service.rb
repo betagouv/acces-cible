@@ -93,6 +93,8 @@ class FindAccessibilityPageService
   end
 
   def links_by_priority(links)
+    links = links.reject { |link| link.href.to_s.match?(Browser::BLOCKED_DOMAIN_PATTERN) }
+
     (
       links.select { |link| link.text.match?(Checks::AccessibilityMention::MENTION_REGEX) } +
         links.select { |link| declaration_term_count(link) }
