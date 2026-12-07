@@ -52,7 +52,7 @@ gem "sentry-ruby"
 gem "sentry-rails"
 
 # Allow I18N URLs
-gem "addressable", "~> 2.9"
+gem "addressable", "~> 2.10"
 
 # Pagination
 gem "pagy", "~> 43"
@@ -116,7 +116,7 @@ group :development do
   gem "rack-mini-profiler"
   gem "memory_profiler"
   gem "stackprof"
-  gem "i18n-tasks", "~> 1.1.2"
+  gem "i18n-tasks", "~> 1.2.1"
 end
 
 group :test do
