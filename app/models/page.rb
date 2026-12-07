@@ -1,6 +1,7 @@
 class Page
   HEADINGS = "h1,h2,h3,h4,h5,h6".freeze
   NON_CONTENT_ELEMENTS = "script, style, noscript, meta, link, iframe[src]".freeze
+  NON_MAIN_CONTENT_ELEMENTS = "nav, footer".freeze
   LINKS_SELECTOR = "a[href]:not([href^='#']:not([href^='#/'])):not([href^=mailto]):not([href^=tel])".freeze
   MAIL_TO_SELECTOR = "a[href^=mailto]".freeze
   MAIL_PATTERN = /(?:[a-zA-Z0-9._%+-]+(?:@|\(at\))[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/
@@ -43,8 +44,8 @@ class Page
     dom.title.to_s.squish
   end
 
-  def text(between_headings: nil)
-    source_for(between_headings:).text&.squish
+  def text(between_headings: nil, main_content: false)
+    source_for(between_headings:, main_content:).text&.squish
   end
 
   def heading_levels
@@ -76,8 +77,8 @@ class Page
     raise ParseError.new url, e.message
   end
 
-  def links(skip_files: true, between_headings: nil)
-    source_for(between_headings:).css(LINKS_SELECTOR).collect do |link|
+  def links(skip_files: true, between_headings: nil, main_content: false)
+    source_for(between_headings:, main_content:).css(LINKS_SELECTOR).collect do |link|
       href = link["href"].to_s
       next if href.downcase.match?(/\A(?:javascript:|data:|blob:|void\s*\()/)
 
@@ -92,8 +93,8 @@ class Page
     end.compact
   end
 
-  def mailto_addresses(between_headings: nil)
-    source_for(between_headings:).css(MAIL_TO_SELECTOR).map do |mailto|
+  def mailto_addresses(between_headings: nil, main_content: false)
+    source_for(between_headings:, main_content:).css(MAIL_TO_SELECTOR).map do |mailto|
       mailto.attributes["href"].value.scan(MAIL_PATTERN).first
     end
   end
@@ -151,9 +152,14 @@ class Page
     [start_node, end_node]
   end
 
-  def source_for(between_headings: nil)
-    return dom unless between_headings
+  def source_for(between_headings: nil, main_content: false)
+    source = between_headings ? dom_section(between_headings) : dom
+    return source unless main_content
 
+    source.dup.tap { |copy| copy.css(NON_MAIN_CONTENT_ELEMENTS).each(&:remove) }
+  end
+
+  def dom_section(between_headings)
     start_matcher, end_matcher = between_headings
     start_node, end_node = find_heading_nodes(start_matcher, end_matcher)
 

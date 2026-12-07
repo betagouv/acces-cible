@@ -4,8 +4,9 @@ module Checks
     REQUIREMENTS = Check::REQUIREMENTS + [:find_accessibility_page]
 
     LAW_NUMBER = "2005-102".freeze
-    AUDIT_DATE_PATTERN = /(?<full_date>(?:réalisé(?:e)?(?:\s+le)?|établi(?:e)?(?:\s+le)?|en|du|le|au)\s+(?:(?:(?<day>\d{1,2})(?:\s+|er\s+)?)?(?<month>[a-zéûà]+)\s+(?<year>\d{4})|(?<day_num>\d{1,2})[\/\-\.](?<month_num>\d{1,2})[\/\-\.](?<year_num>\d{4})))/i
-    AUDIT_UPDATE_DATE_PATTERN = /(?<full_date>(?:mis(?:e)?\s+à\s+jour(?:\s+le)?|actualisé(?:e)?(?:\s+le)?|modifié(?:e)?(?:\s+le)?)\s+(?:(?:(?<day>\d{1,2})(?:\s+|er\s+)?)?(?<month>[a-zéûà]+)\s+(?<year>\d{4})|(?<day_num>\d{1,2})[\/\-\.](?<month_num>\d{1,2})[\/\-\.](?<year_num>\d{4})))/i
+    DATE_PATTERN = /(?:(?<day>\d{1,2})(?:\s+|er\s+)?)?(?<month>[a-zéûà]+)\s+(?<year>\d{4})|(?<day_num>\d{1,2})[\/\-\.](?<month_num>\d{1,2})[\/\-\.](?<year_num>\d{4})/i
+    AUDIT_DATE_PATTERN = /(?<full_date>(?:r[ée]alis[ée]e?|[ée]tablie?|cr[ée][ée]e?|audit(?:[ée]e?)?s?)(?![[:alpha:]])[^.]*?\s(?:#{DATE_PATTERN}))/i
+    AUDIT_UPDATE_DATE_PATTERN = /(?<full_date>(?:mise?\s+[àa]\s+jour|actualis[ée]e?|modifi[ée]e?)(?![[:alpha:]])[^.]*?\s(?:#{DATE_PATTERN}))/i
     COMPLIANCE_PATTERN = /(?:(?:avec (?:un |une )?)?taux (?:global )?de conformité |conforme à|révèle que|mis(?:e)? à jour à|des crit(?:è|e)res)(?:(?!\bmoyen\b)[^.])*?(\d+(?:[.,]\d+)?)(?:\s*%| pour cent)|(\d{1,3}(?:[.,]\d+)?)\s*%\s*(?:des crit(?:è|e)res(?: RGAA)?(?:\s+sont\s+respect(?:é|e)s)?|au RGAA)/i
     STANDARD_PATTERN = /(?:au |des critères )?(?:(RGAA(?:[. ](?:version|v)?[. ]?\d+(?:\.\d+(?:\.\d+)?)?)?|(WCAG)))/i
     AUDITOR_NAME_START = /(?:réalisée?|réalisation)[^.]*?\s+par\s+(?:la\s+société\s+|l[’']\s*agence\s+|la\s+|le\s+|l[’']\s*)?|la\s+société\s+|l[’']\s*agence\s+/i
@@ -13,6 +14,7 @@ module Checks
     AUDITOR_PATTERN = /(?:#{AUDITOR_NAME_START})([^,.]+?)#{AUDITOR_NAME_END}/i
     CONTACT_FORM_REGEX = /\b(?:formulaire|form\b|contact|aide)/i
     LAW_DATE = Date.new(2005, 2, 11)
+    BLOCKED_DOMAIN = "defenseurdesdroits.fr".freeze
     SECTIONS = {
       audit_date: ["Établissement de cette déclaration d’accessibilité", :next],
       audit_update_date: ["Établissement de cette déclaration d’accessibilité", :next],
@@ -20,8 +22,7 @@ module Checks
       compliance_rate: ["Résultats des tests", :next],
       contact_email: ["Retour d'information et contact", :next],
       contact_form: ["Retour d'information et contact", :next],
-      mentions_article: [:previous, "État de conformité"],
-      standard: ["Résultats des tests", :next]
+      mentions_article: [:previous, "État de conformité"]
     }.freeze
 
     store_accessor :data, :audit_date, :audit_update_date, :compliance_rate, :standard, :auditor, :mentions_article, :contact_email, :contact_form, :misplaced_fields
@@ -57,8 +58,7 @@ module Checks
 
         date = Date.new(year, month, day) rescue nil
 
-        next if date == LAW_DATE
-        next if date && date.year > Time.now.year
+        next if date.nil? || date == LAW_DATE || date.future?
 
         return date
       end
@@ -67,11 +67,11 @@ module Checks
     end
 
     def find_info(field)
-      value = extract(field, SECTIONS[field])
+      value = extract(field, SECTIONS[field]) if SECTIONS[field].present?
       return value if value.present?
 
       value = extract(field, nil)
-      misplaced_fields << field.to_s if value.present?
+      misplaced_fields << field.to_s if value.present? && SECTIONS[field].present?
       value
     end
 
@@ -86,15 +86,15 @@ module Checks
     private
 
     def extract(field, between_headings)
-      text = accessibility_page.text(between_headings:)
+      text = accessibility_page.text(between_headings:, main_content: true)
 
       case field
       when :audit_date then extract_date(text.scan(AUDIT_DATE_PATTERN))
       when :audit_update_date then extract_date(text.scan(AUDIT_UPDATE_DATE_PATTERN))
       when :auditor then auditor_in(text)
       when :compliance_rate then compliance_rate_in(text)
-      when :contact_email then email_in(text, accessibility_page.mailto_addresses(between_headings:))
-      when :contact_form then contact_form_in(accessibility_page.links(between_headings:))
+      when :contact_email then email_in(text, accessibility_page.mailto_addresses(between_headings:, main_content: true))
+      when :contact_form then contact_form_in(accessibility_page.links(between_headings:, main_content: true))
       when :mentions_article then text.include?(LAW_NUMBER)
       when :standard then standard_in(text)
       end
@@ -115,6 +115,7 @@ module Checks
     end
 
     def contact_form_in(links)
+      links = links.reject { |link| link.href.to_s.include?(BLOCKED_DOMAIN) }
       link = links.find { |link| CONTACT_FORM_REGEX.match?(link.text) && CONTACT_FORM_REGEX.match?(link.href) }
       link ||= links.find { |link| CONTACT_FORM_REGEX.match?(link.text) || CONTACT_FORM_REGEX.match?(link.href) }
       link&.href

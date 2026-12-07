@@ -31,7 +31,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_contact_email" do
+  describe "#find_info(:contact_email)" do
     context "when email is between two correct headings" do
       context "when email is in text" do
         {
@@ -125,7 +125,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_contact_form" do
+  describe "#find_info(:contact_form)" do
     [
       {
         text: "Besoin d'aide ?",
@@ -168,6 +168,11 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
         expected_result: nil
       },
       {
+        text: "Formulaire de saisine du Défenseur des droits",
+        href: "https://formulaire.defenseurdesdroits.fr/",
+        expected_result: nil
+      },
+      {
         text: "Contactez-nous",
         href: "mailto:jessie@frazelle.com",
         expected_result: nil
@@ -202,19 +207,42 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
         expect(check.find_info(:contact_form)).to eq("https://www.example.com/formulaire-contact")
       end
     end
+
+    context "when the only contact link is in the footer" do
+      let(:body) do
+        <<~HTML
+          <h2>Retour d'information et contact</h2>
+          <p>Emily Xie</p>
+          <h2>Voies de recours</h2>
+          <footer><a href="/formulaire-contact">Formulaire de contact</a></footer>
+        HTML
+      end
+
+      it "ignores it" do
+        expect(check.find_info(:contact_form)).to be_nil
+      end
+    end
   end
 
-  describe "#find_audit_date" do
+  describe "#find_info(:audit_date)" do
     {
       "réalisé le 15 mars 2024" => Date.new(2024, 3, 15),
       "réalisée 1er février 2024" => Date.new(2024, 2, 1),
-      "en mars 2024" => Date.new(2024, 3, 1),
+      "en mars 2024" => nil,
       "loi n° 2005-102 du 11 février 2005… audit réalisé le 11 février 2025" => Date.new(2025, 2, 11),
       "loi n° 2005-102 du 11 février 2005…" => nil,
-      "du 15 février 2024" => Date.new(2024, 2, 15),
+      "du 15 février 2024" => nil,
       "Cette déclaration a été établie le 1er janvier 2024, et mise à jour le 10 avril 2024" => Date.new(2024, 1, 1),
       "Cette déclaration a été établie le 3 juin 2020. Elle a été mise à jour le 4 novembre 2024." => Date.new(2020, 6, 3),
       "du 35 mai 2024" => nil,
+      "Vérifié le 26 septembre 2025. La déclaration d'accessibilité a été réalisée le 10 janvier 2023" => Date.new(2023, 1, 10),
+      "engagée en accessibilité 2024, la déclaration a été réalisée le 5 mars 2024" => Date.new(2024, 3, 5),
+      "Cette déclaration a été établie par Temesis le 5 novembre 2024." => Date.new(2024, 11, 5),
+      "Cette déclaration d’accessibilité a été créé le 5 mars 2025." => Date.new(2025, 3, 5),
+      "Cette déclaration a été réalisée le 5 mars 2099." => nil,
+      "Etablie le 15 novembre 2024" => Date.new(2024, 11, 15),
+      "Cette déclaration a été realisee le 3 mars 2024." => Date.new(2024, 3, 3),
+      "Les sites ont été audités le 24 février 2025." => Date.new(2025, 2, 24),
       "Cette déclaration d'accessibilité s'applique au site ac-amiens.fr. Elle a été réalisée le 23 septembre 2020, sur la base des contenus disponibles à cette date." => Date.new(2020, 9, 23)
     }.each do |text, expected_date|
       context "with '#{text}'" do
@@ -226,7 +254,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
       end
     end
 
-    context "when dates are scattered under different headers" do
+    context "when other dates appear on the page" do
       let(:body) do
         <<~HTML
           <p>Conformément à l’article 47 de la loi n° 2005-102 du 11 février 2005.</p>
@@ -237,7 +265,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
         HTML
       end
 
-      it "only searches for dates with headers" do
+      it "only extracts the date after a declaration keyword" do
         expect(check.find_info(:audit_date)).to eq(Date.new(2020, 9, 23))
       end
     end
@@ -275,13 +303,16 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_audit_update_date" do
+  describe "#find_info(:audit_update_date)" do
     {
       "Suite à un audit de recette effectué en interne par l'Expert Accessibilité de la DILA réalisé le 16 juin 2023, le taux de conformité au RGAA v 4.1 est dorénavant de 88,52 %." => nil,
       "Mise à jour le 7 mars 2024 suite à la correction de plusieurs non-conformités." => Date.new(2024, 3, 7),
       "Cette déclaration a été établie le 1er janvier 2024, et mise à jour le 10 avril 2024" => Date.new(2024, 4, 10),
       "Une mention de date qui n'a pas de mots-clés le 15 septembre 2024." => nil,
-      "Une date invalide du 35 mai 2024 pour une mise à jour." => nil
+      "Une date invalide du 35 mai 2024 pour une mise à jour." => nil,
+      "Cette déclaration a été actualisée le 27/05/2025." => Date.new(2025, 5, 27),
+      "Elle a été mise à jour par la DINUM le 4 novembre 2024." => Date.new(2024, 11, 4),
+      "Mise a jour le 7 mars 2024." => Date.new(2024, 3, 7)
     }.each do |text, expected_date|
       context "with '#{text}'" do
         let(:body) { "<h1>État de conformité</h1><p>#{text}</p><h2>Autre</h2>" }
@@ -297,7 +328,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_compliance_rate" do
+  describe "#find_info(:compliance_rate)" do
     {
       "avec un taux de conformité 81,25%" => 81.25,
       "taux de conformité de 75%" => 75,
@@ -372,7 +403,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_standard" do
+  describe "#find_info(:standard)" do
     {
       "conforme au RGAA version 4.1." => "RGAA version 4.1",
       "les administrations, RGAA version 4.1.2, " => "RGAA version 4.1.2",
@@ -390,7 +421,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_auditor" do
+  describe "#find_info(:auditor)" do
     {
       "par la société ABC," => "ABC",
       "réalisé par XYZ (cabinet d'audit assermenté)," => "XYZ (cabinet d'audit assermenté)",
@@ -426,7 +457,7 @@ RSpec.describe Checks::AnalyzeAccessibilityPage do
     end
   end
 
-  describe "#find_article_mention" do
+  describe "#find_info(:mentions_article)" do
     subject { check.send(:mentions_article) }
 
     {

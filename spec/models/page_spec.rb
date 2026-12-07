@@ -447,6 +447,34 @@ RSpec.describe Page do
         end
       end
     end
+
+    context "with main_content: true" do
+      let(:body) do
+        <<~HTML
+          <header>Site name</header>
+          <nav>Menu</nav>
+          <main>
+            <h1>Start Section</h1>
+            <p>Kept</p>
+            <nav>Same section menu</nav>
+            <h1>End Section</h1>
+          </main>
+          <footer>Legal notice</footer>
+        HTML
+      end
+
+      it "excludes nav and footer" do
+        expect(page.text(main_content: true)).to eq("Site name Start Section Kept End Section")
+      end
+
+      it "excludes them between headings too" do
+        expect(page.text(between_headings: ["Start Section", "End Section"], main_content: true)).to eq("Kept")
+      end
+
+      it "keeps them without main_content" do
+        expect(page.text).to eq("Site name Menu Start Section Kept Same section menu End Section Legal notice")
+      end
+    end
   end
 
   describe "#heading_levels" do
@@ -464,6 +492,14 @@ RSpec.describe Page do
   describe "#mail_to_links" do
     it "returns an array of mailto links" do
       expect(page.mailto_addresses).to eq(%w[test@example.com test1@example.com test2@example.com test3@example.com])
+    end
+
+    context "with main_content: true" do
+      let(:body) { '<p><a href="mailto:kept@example.com">Kept</a></p><footer><a href="mailto:footer@example.com">Footer</a></footer>' }
+
+      it "excludes nav and footer" do
+        expect(page.mailto_addresses(main_content: true)).to eq(["kept@example.com"])
+      end
     end
   end
 
@@ -642,6 +678,21 @@ RSpec.describe Page do
           links = page.links(between_headings: ["start section", "end section"])
           expect(links.collect(&:text)).to eq(["Link 1", "Link 2"])
         end
+      end
+    end
+
+    context "with main_content: true" do
+      let(:body) do
+        <<~HTML
+          <header><a href="/home">Home</a></header>
+          <nav><a href="/menu">Menu</a></nav>
+          <p><a href="/kept">Kept</a></p>
+          <footer><a href="/legal">Legal</a></footer>
+        HTML
+      end
+
+      it "excludes nav and footer" do
+        expect(page.links(main_content: true).collect(&:text)).to eq(["Home", "Kept"])
       end
     end
   end
