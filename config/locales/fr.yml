@@ -265,6 +265,7 @@ fr:
       result: Résultat
       see_code_html: Voir le code HTML en cause
       see_headings: Voir la hiérarchie des titres
+      share: Partager
       status_inapplicable: Non applicable
       status_incomplete: Inconnu
       status_passes: Réussi
@@ -335,6 +336,18 @@ fr:
         status: État
         template_link: Consulter le modèle de déclaration d'accessibilité
         title: Hiérarchie des titres de la déclaration
+      share:
+        copied_public: Lien public copié.
+        copied_team: Lien pour votre équipe copié.
+        copy: Copier
+        copy_public: Copier le lien public
+        copy_team: Copier le lien pour votre équipe
+        failed: "Copie impossible : sélectionnez le lien dans son champ et copiez-le."
+        public_hint: "Toute personne disposant de ce lien pourra consulter cette évaluation, même sans compte Accès cible."
+        public_label: Lien public
+        team_hint: Réservé aux membres de votre organisation, connectés à Accès cible.
+        team_label: Lien pour votre équipe
+        title: Partager cette évaluation
   check:
     status:
       aborted: Annulé

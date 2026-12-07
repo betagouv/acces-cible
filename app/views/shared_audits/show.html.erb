@@ -1,0 +1,10 @@
+<% content_for :title, "#{t("audits.show.title")} #{@audit.site.normalized_url}" %>
+<% content_for :head do %>
+  <meta name="robots" content="noindex">
+<% end %>
+
+<p class="fr-text--sm fr-mb-3w">
+  <%= l(@audit.created_at, format: :long) %> - <%= t("audits.show.launched_by", team: @audit.user.team.organization_label) %>
+</p>
+
+<%= render "audits/report", audit: @audit, site_label: @audit.site.normalized_url %>

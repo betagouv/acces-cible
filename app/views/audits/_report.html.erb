@@ -1,0 +1,22 @@
+<%# locals: (audit:, site_label:) %>
+<% if audit.completed_at %>
+  <% if audit.reachable.found %>
+    <% if audit.reachable.completed? && audit.reachable.redirected? %>
+      <%= render "audits/redirect_callout", reachable: audit.reachable %>
+    <% end %>
+    <%= dsfr_tabs(label: t("audits.show.tabs_label")) do |tabs| %>
+      <% tabs.with_tab(title: t("audits.show.tab_obligations"), active: true) do %>
+        <%= render "audits/obligations", audit:, site_label: %>
+      <% end %>
+      <% tabs.with_tab(title: t("audits.show.tab_automated_tests")) do %>
+        <%= render "audits/automated_tests", audit: %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "audits/unreachable", audit: %>
+  <% end %>
+<% else %>
+  <%= dsfr_callout(title: t("audits.show.pending_title"), html_attributes: { class: "fr-mb-3w" }) do %>
+    <%= t("audits.show.pending_text") %>
+  <% end %>
+<% end %>

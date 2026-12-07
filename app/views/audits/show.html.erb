@@ -1,4 +1,5 @@
 <%= turbo_stream_from @site %>
+<%= render "audits/modals/share", links: { team: site_audit_url(@site, @audit), public: shared_audit_url(@audit.signed_id(purpose: :share)) } %>
 
 <% content_for :breadcrumb do %>
   <%= dsfr_breadcrumbs do |b| %>
@@ -13,6 +14,9 @@
     <h1 class="fr-mb-0"><%= t(".title") %> <%= dsfr_link_to truncated(@site.normalized_url), site_path(@site), title: @site.normalized_url %></h1>
   </div>
   <div class="fr-col-auto">
+    <%= dsfr_button(label: t(".share"), icon: "links-line", level: :secondary, html_attributes: { "data-fr-opened": false, "aria-controls": "share-modal" }) %>
+  </div>
+  <div class="fr-col-auto">
     <%= button_to t("shared.new_audit"), [@site, :audits], method: :post, class: "fr-btn" %>
   </div>
 </div>
@@ -23,24 +27,4 @@
   <% end %>
 </p>
 
-<% if @audit.completed_at %>
-  <% if @audit.reachable.found %>
-    <% if @audit.reachable.completed? && @audit.reachable.redirected? %>
-      <%= render "audits/redirect_callout", reachable: @audit.reachable %>
-    <% end %>
-    <%= dsfr_tabs(label: t(".tabs_label")) do |tabs| %>
-      <% tabs.with_tab(title: t(".tab_obligations"), active: true) do %>
-        <%= render "audits/obligations", audit: @audit %>
-      <% end %>
-      <% tabs.with_tab(title: t(".tab_automated_tests")) do %>
-        <%= render "audits/automated_tests", audit: @audit %>
-      <% end %>
-    <% end %>
-  <% else %>
-    <%= render "audits/unreachable", audit: @audit %>
-  <% end %>
-<% else %>
-  <%= dsfr_callout(title: t(".pending_title"), html_attributes: { class: "fr-mb-3w" }) do %>
-    <%= t(".pending_text") %>
-  <% end %>
-<% end %>
+<%= render "audits/report", audit: @audit, site_label: dsfr_link_to(@site.normalized_url, site_path(@site)) %>
