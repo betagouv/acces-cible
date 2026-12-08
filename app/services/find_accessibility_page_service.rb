@@ -87,9 +87,9 @@ class FindAccessibilityPageService
 
   def links_by_priority(page)
     excluded_urls = [page.url, @audit.site.url, @audit.home_page_url].map { |url| Link.url_without_scheme_and_www(url) }
-    links = page.links.reject do |link|
-      excluded_urls.include?(Link.url_without_scheme_and_www(link.href)) || link.href.to_s.match?(Browser::BLOCKED_DOMAIN_PATTERN)
-    end
+    links = page.links
+                .reject { |link| link.href.to_s.match?(Browser::BLOCKED_DOMAIN_PATTERN) }
+                .reject { |link| Link.parse(link.href).query.blank? && Link.url_without_scheme_and_www(link.href).in?(excluded_urls) }
 
     (
       links.select { |link| link.text.match?(Checks::AccessibilityMention::MENTION_REGEX) } +

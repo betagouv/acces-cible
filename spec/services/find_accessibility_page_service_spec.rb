@@ -217,6 +217,18 @@ RSpec.describe FindAccessibilityPageService do
       end
     end
 
+    context "when the declaration link only differs from the home page by its query" do
+      let(:home_page_html) { '<a href="/?page_id=1">Déclaration d\'accessibilité</a>' }
+
+      it "keeps the link" do
+        allow(crawler).to receive(:find_page).and_return(nil)
+
+        described_class.new(audit)
+
+        expect(Crawler).to have_received(:new).with(root_url, root_page_html: home_page_html, queue: ["https://example.com/?page_id=1"])
+      end
+    end
+
     context "when the homepage contains a link to a blocked domain" do
       let(:home_page_html) do
         <<-HTML
