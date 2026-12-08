@@ -45,7 +45,7 @@ module AccessibilityDocumentAnalyzer
     def find_link
       return unless accessibility_page
 
-      accessibility_page.links(skip_files: false)
+      accessibility_page.links(skip_files: false, main_content: true)
                         .select { |link| link.text.match? self.class::PATTERN }
                         .max_by { |link| extract_valid_years(link.text) }
     end
@@ -53,7 +53,7 @@ module AccessibilityDocumentAnalyzer
     def link_between_headings
       return unless accessibility_page
 
-      accessibility_page.links(skip_files: false, between_headings: [:previous, "État de conformité"])
+      accessibility_page.links(skip_files: false, between_headings: [:previous, "État de conformité"], main_content: true)
                         .select { |link| link.text.match? self.class::PATTERN }
                         .max_by { |link| extract_valid_years(link.text) }
     end
@@ -61,7 +61,7 @@ module AccessibilityDocumentAnalyzer
     def find_text_in_main
       return unless accessibility_page
 
-      accessibility_page.text
+      accessibility_page.text(main_content: true)
                         .scan(self.class::PATTERN)
                         .flatten
                         .compact

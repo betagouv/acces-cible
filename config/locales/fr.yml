@@ -149,6 +149,18 @@ fr:
         standard: Référentiel
         standard_evaluation: Référentiel (évaluation)
         tags: Étiquettes
+    declaration_quality:
+      misplaced_audit_date: "La date est trouvée, mais elle doit être repositionnée dans la section \"Établissement de cette déclaration d'accessibilité\"."
+      misplaced_auditor: "L'auditeur est trouvé, mais il doit être repositionné dans la section \"Résultats des tests\"."
+      misplaced_contact_email: "L'adresse email est trouvée, mais elle doit être repositionnée dans la section \"Retour d'information et contact\"."
+      misplaced_contact_form: "Le formulaire de contact est trouvé, mais il doit être repositionné dans la section \"Retour d'information et contact\"."
+      misplaced_link: "Le lien est trouvé, mais il doit être repositionné avant le titre \"État de conformité\"."
+      misplaced_mentions_article: "La mention de l'article de loi est trouvée, mais elle doit être repositionnée avant le titre \"État de conformité\"."
+      misplaced_standard: "Le référentiel est trouvé, mais il doit être repositionné dans la section \"Résultats des tests\"."
+    declared_level:
+      misplaced_audit_date: "La date est trouvée, mais elle doit être repositionnée dans la section \"Établissement de cette déclaration d'accessibilité\"."
+      misplaced_audit_update_date: "La date de mise à jour est trouvée, mais elle doit être repositionnée dans la section \"Établissement de cette déclaration d'accessibilité\"."
+      misplaced_compliance_rate: "Le taux de conformité est trouvé, mais il doit être repositionné dans la section \"Résultats des tests\"."
     index:
       caption: Mes évaluations
       columns:
@@ -236,7 +248,7 @@ fr:
         incorrect_level: Corrigez le niveau de certains titres.
         incorrect_order: "Corrigez l'ordre des titres."
         missing: Ajoutez les titres manquants.
-      how_to_fix: Comment corriger
+      how_to_fix: Comment corriger / améliorer
       launched_by: "évaluation lancée par un membre de %{team}"
       legal_obligations_comment:
         one: "%{count} obligation légale sur %{total} est remplie."
@@ -407,7 +419,6 @@ fr:
       range_how_to_fix: "La période ne doit pas dépasser 2 ans"
       obsolete_how_to_fix: "Le plan d'action est obsolète et doit être mis à jour"
       years_not_found_how_to_fix: "Renseignez des dates contenant l'année en cours"
-      link_misplaced: "Note : le lien est trouvé, mais il devrait se trouver avant le titre \"État de conformité\"."
       link_not_found: Lien non trouvé
       link_text: Intitulé du lien
       link_unreachable: Attention, le lien pointe vers une page ou un fichier introuvable.
@@ -425,7 +436,6 @@ fr:
       range_how_to_fix: "La période ne doit pas dépasser 3 ans"
       obsolete_how_to_fix: "Le schéma pluriannuel est obsolète et doit être mis à jour"
       years_not_found_how_to_fix: "Renseignez des dates contenant l'année en cours"
-      link_misplaced: "Note : le lien est trouvé, mais il devrait se trouver avant le titre \"État de conformité\"."
       link_not_found: Lien non trouvé
       link_text: Intitulé du lien
       link_unreachable: Attention, le lien pointe vers une page ou un fichier introuvable.
@@ -574,7 +584,7 @@ fr:
         step_evaluation_title: Accès cible évalue
         step_evaluation_description: L’évaluation se déroule en arrière-plan. Vous pouvez quitter la page et revenir consulter les résultats plus tard.
         step_fix_title: Vous corrigez
-        step_fix_description: Chaque point en échec est accompagné d’une indication « comment corriger » et de l’extrait de code concerné.
+        step_fix_description: Chaque point en échec est accompagné d’une indication « comment corriger / améliorer » et de l’extrait de code concerné.
       result_example:
         title: À quoi ressemble un résultat ?
         intro: "Exemple d’évaluation. Les deux notations sur quatre étoiles comptent les éléments conformes : une étoile par obligation légale remplie, une étoile pour deux éléments valides dans la déclaration."
