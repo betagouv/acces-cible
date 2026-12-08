@@ -1,0 +1,16 @@
+<%# locals: (links:) %>
+<%= dsfr_modal(title: t(".title"), html_attributes: { id: "share-modal", data: { controller: :clipboard, clipboard_failure_value: t(".failed") } }) do %>
+  <% links.each do |kind, url| %>
+    <div class="fr-input-group">
+      <%= label_tag "share_#{kind}_url", class: "fr-label" do %>
+        <%= t(".#{kind}_label") %>
+        <span class="fr-hint-text"><%= t(".#{kind}_hint") %></span>
+      <% end %>
+      <div class="fr-input-wrap fr-input-wrap--addon">
+        <%= url_field_tag "share_#{kind}_url", url, readonly: true, class: "fr-input" %>
+        <%= dsfr_button(label: t(".copy"), icon: "links-line", level: :secondary, html_attributes: { type: :button, "aria-label": t(".copy_#{kind}"), data: { action: "clipboard#copy", clipboard_text_param: url, clipboard_success_param: t(".copied_#{kind}") } }) %>
+      </div>
+    </div>
+  <% end %>
+  <%= tag.p class: "fr-mb-0", role: :status, data: { clipboard_target: :status } %>
+<% end %>

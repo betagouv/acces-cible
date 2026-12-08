@@ -8,13 +8,14 @@ class ApplicationController < ActionController::Base
 
   helper_method :resource
 
-  rescue_from ActionController::RoutingError, ActiveRecord::RecordNotFound, ActiveStorage::FileNotFoundError do
+  rescue_from ActionController::RoutingError, ActiveRecord::RecordNotFound, ActiveStorage::FileNotFoundError, ActiveSupport::MessageVerifier::InvalidSignature do
     @title = t("errors.not_found.title")
     respond_to do |format|
       format.any { head :not_found }
       format.html { render "errors/not_found", status: :not_found }
     end
   end
+
   rescue_from ActiveRecord::NotNullViolation do |exception|
     @title = t("errors.internal_server_error.title")
     respond_to do |format|

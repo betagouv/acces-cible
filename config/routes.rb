@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   resources :sites, only: [:show, :edit, :update] do
     resources :audits, only: [:create, :show]
   end
+  resources :shared_audits, only: [:show], param: :token
   get "/audits", to: "audits#index", as: :authenticated_root
 
   resource :user, only: [:show]
