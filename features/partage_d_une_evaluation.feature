@@ -19,7 +19,7 @@ Fonctionnalité: Partage d'une évaluation
 
   Scénario: Une personne sans compte consulte l'évaluation par le lien public
     Quand je me déconnecte puis j'ouvre le "Lien public"
-    Alors il y a un titre de premier niveau contenant "Résultat de l'évaluation example.gouv.fr"
+    Alors il y a un titre de premier niveau contenant "Résultat de l'évaluation du site example.gouv.fr"
     Et la page contient "Résumé de l'évaluation du site"
     Et la page ne contient pas de bouton "Partager"
     Et la page ne contient pas de bouton "Lancer une évaluation"

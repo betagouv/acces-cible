@@ -4,5 +4,6 @@ class SharedAuditsController < ApplicationController
   # GET /shared_audits/:token
   def show
     @audit = Audit.displayable.find_signed!(params[:token], purpose: :share)
+    @title = t(".title", url: @audit.site.normalized_url)
   end
 end

@@ -690,6 +690,10 @@ fr:
     sort_by: "Trier par %{column} %{direction}"
     source_code: Code source (version %{version})
     x_more: Et %{x} de plus…
+  shared_audits:
+    show:
+      title: Résultat de l'évaluation du site %{url}
+      tabs_label: Résultat de l'évaluation
   site:
     name: "Nom du site"
   sites:
