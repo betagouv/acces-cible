@@ -8,8 +8,8 @@ module AuditsHelper
 
     case check
     when Checks::FindAccessibilityPage then t("checks.find_accessibility_page.external_explanation")
-    when Checks::AnalyzeSchema then t("checks.analyze_schema.in_main_text")
-    when Checks::AnalyzePlan then t("checks.analyze_plan.in_main_text")
+    when Checks::AnalyzeSchema then t("checks.analyze_schema.in_main_text") if check.text.present?
+    when Checks::AnalyzePlan then t("checks.analyze_plan.in_main_text") if check.text.present?
     else
       muted_dash
     end
