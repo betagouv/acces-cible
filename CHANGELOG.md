@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.3.0](https://github.com/betagouv/acces-cible/compare/v3.2.0...v3.3.0) (2026-12-09)
+
+
+### Features
+
+* Add advanced filters for audits ([#831](https://github.com/betagouv/acces-cible/issues/831)) ([2b2e464](https://github.com/betagouv/acces-cible/commit/2b2e464208283d37fbb0992e072ff2adcb55bb91))
+* Flag declaration infos found outside their expected sections ([#838](https://github.com/betagouv/acces-cible/issues/838)) ([aae3f68](https://github.com/betagouv/acces-cible/commit/aae3f683772b27a1310f0c5905c17537fe688c9e))
+* Share audits with team and public links ([#842](https://github.com/betagouv/acces-cible/issues/842)) ([5285040](https://github.com/betagouv/acces-cible/commit/52850403cca2de47f365032df03c28b92bd61752))
+
+
+### Bug Fixes
+
+* Find plan and schema links ([8573d3b](https://github.com/betagouv/acces-cible/commit/8573d3bad291abbf0923f6d0feef68941a4b88c4))
+* Find plan and schema links - various fixes ([#848](https://github.com/betagouv/acces-cible/issues/848)) ([8573d3b](https://github.com/betagouv/acces-cible/commit/8573d3bad291abbf0923f6d0feef68941a4b88c4))
+* Race condition on check completion ([#847](https://github.com/betagouv/acces-cible/issues/847)) ([d56497d](https://github.com/betagouv/acces-cible/commit/d56497d50f47b42c4eb758d148b46b5236a0e44a))
+* Stop crawling external pages and blocked domains ([#843](https://github.com/betagouv/acces-cible/issues/843)) ([a06253b](https://github.com/betagouv/acces-cible/commit/a06253b64f7b76d1f6d4864a891368c76f0a7615))
+
+
+### Miscellaneous
+
+* store the http status code and the net error ([#833](https://github.com/betagouv/acces-cible/issues/833)) ([2df873e](https://github.com/betagouv/acces-cible/commit/2df873e28bb5e0783499d9e5fa4f71c9efa925a6))
+
 ## [3.2.0](https://github.com/betagouv/acces-cible/compare/v3.1.0...v3.2.0) (2026-11-24)
 
 
