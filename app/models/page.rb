@@ -28,10 +28,6 @@ class Page
     @error = error
   end
 
-  def parsed_root
-    @parsed_root ||= Link.parse(root)
-  end
-
   def path
     url.to_s.delete_prefix(root.to_s)
   end
@@ -85,7 +81,7 @@ class Page
       uri = Link.parse(href)
       next if skipped_file_link?(uri, skip_files:)
 
-      href = parsed_root.join(uri) unless uri.absolute?
+      href = Link.parse(url).join(uri) unless uri.absolute?
       text = [link.text, link.at_css("img")&.attribute("alt")&.value].compact.join(" ").squish
       Link.new(href:, text:)
     rescue Addressable::URI::InvalidURIError

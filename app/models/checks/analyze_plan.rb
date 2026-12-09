@@ -4,15 +4,20 @@ module Checks
     include AccessibilityDocumentAnalyzer
 
     MAX_YEAR_GAP = 1
-
     PRIORITY = 24
+    # Matches various forms of "plan" accessibility links:
+    # - "plan(s) annuel(s) 2025(-2026)"
+    # - "plan(s) annuel(s) (de/d') accessibilité (numérique)"
+    # - "plan(s) (2025) d'action(s)", also joined as "plandaction"
+    # - "PlanAnnuel" joined in file names
     PATTERN = /
-      plan\s+
+      plans?\s*
       (?:
-        annuel\s+(?:de\s+mise\s+en\s+|d['’])?accessibilit[eé](?:\s+num[eé]rique)?(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
-        annuel\s+\d{4}(?:\s*[-–]\s*\d{4})?|
-        (?:\d{4}\s+)?d['’]action(?:s)?(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?
-      )
+        annuels?\s+\d{4}(?:\s*[-–]\s*\d{4})?|
+        annuels?\s*(?:de\s+(?:mise\s+en\s+|l['’])?|d['’]?)?accessibilit[eé](?:\s+num[eé]rique)?(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
+        (?:\d{4}\s+)?d?['’]?actions?(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?
+      )|
+      plans?annuels?\b
     /xi
   end
 end

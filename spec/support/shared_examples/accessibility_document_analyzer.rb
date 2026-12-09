@@ -7,7 +7,8 @@ RSpec.shared_context "with analyzer setup" do
 
   before do
     allow(audit).to receive(:page_for).with(:accessibility).and_return(page)
-    allow(check).to receive(:link_between_headings).and_return(true)
+    allow(check).to receive(:find_link).and_call_original
+    allow(check).to receive(:find_link).with([:previous, "État de conformité"]).and_return(true)
     allow(Browser).to receive(:reachable?).and_return(true)
   end
 end
@@ -60,7 +61,7 @@ RSpec.shared_examples "matches document text" do |text:, expected:|
   include_context "with analyzer setup"
 
   context "when pattern is found within links" do
-    let(:link) { Link.new(href: link_href, text:) }
+    let(:link) { Link.new(href: "https://www.example.com/doc.pdf", text:) }
     let(:links) { [link] }
 
     it "extracts years from link #{text}" do
@@ -90,6 +91,27 @@ RSpec.shared_examples "matches document text" do |text:, expected:|
                                          text:,
                                        )
     end
+  end
+end
+
+RSpec.shared_examples "matches document href" do |href:, expected:|
+  include_context "with analyzer setup"
+
+  let(:links) { [Link.new(href:, text: "Télécharger")] }
+
+  before do
+    allow(check).to receive(:save!)
+    check.run!
+  end
+
+  it "finds the link from #{href}" do
+    expect(check).to have_attributes(
+      link_url: href,
+      link_text: "Télécharger",
+      years: expected[:years],
+      valid_years: expected[:valid_years],
+      text: nil
+    )
   end
 end
 

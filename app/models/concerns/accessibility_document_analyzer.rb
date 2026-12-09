@@ -3,6 +3,7 @@ module AccessibilityDocumentAnalyzer
 
   REQUIREMENTS = Check::REQUIREMENTS + [:find_accessibility_page]
   YEAR_PATTERN = /20\d{2}/
+  LINK_SECTION = [:previous, "État de conformité"]
 
   included do
     def years_how_to_fix
@@ -17,7 +18,7 @@ module AccessibilityDocumentAnalyzer
     private
 
     def analyze!
-      link = find_link
+      link = find_link(nil)
       text_in_main = find_text_in_main
       return unless link || text_in_main
 
@@ -27,7 +28,7 @@ module AccessibilityDocumentAnalyzer
         years:,
         link_url: link&.href,
         link_text: link&.text,
-        link_misplaced: link ? !link_between_headings : nil,
+        link_misplaced: link ? !find_link(LINK_SECTION) : nil,
         valid_years: within_range?(years),
         reachable: Browser.reachable?(link&.href),
         text: link ? nil : text_in_main
@@ -42,20 +43,13 @@ module AccessibilityDocumentAnalyzer
     end
 
 
-    def find_link
+    def find_link(between_headings)
       return unless accessibility_page
 
-      accessibility_page.links(skip_files: false, main_content: true)
-                        .select { |link| link.text.match? self.class::PATTERN }
-                        .max_by { |link| extract_valid_years(link.text) }
-    end
-
-    def link_between_headings
-      return unless accessibility_page
-
-      accessibility_page.links(skip_files: false, between_headings: [:previous, "État de conformité"], main_content: true)
-                        .select { |link| link.text.match? self.class::PATTERN }
-                        .max_by { |link| extract_valid_years(link.text) }
+      accessibility_page.links(skip_files: false, between_headings:, main_content: true).select do |link|
+        unencoded_link = "#{link.text} #{Addressable::URI.unencode(link.href).gsub(/[^[:alnum:]]/, " ")}"
+        unencoded_link.match?(self.class::PATTERN)
+      end.max_by { |link| extract_valid_years(link.text) }
     end
 
     def find_text_in_main
