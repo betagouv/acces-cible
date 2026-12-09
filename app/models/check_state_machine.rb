@@ -25,11 +25,13 @@ class CheckStateMachine
 
   after_transition(to: [:failed, :skipped, :errored]) do |check|
     check.audit.abort_dependent_checks!(check)
-    check.audit.after_check_completed
   end
 
   after_transition(to: :completed) do |check|
     check.finalize!
+  end
+
+  after_transition(to: [:completed, :failed, :skipped, :errored], after_commit: true) do |check|
     check.audit.after_check_completed
   end
 end

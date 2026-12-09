@@ -168,9 +168,25 @@ RSpec.describe Audit do
       expect { audit.after_check_completed }.to have_enqueued_job(ProcessAuditJob).with(audit)
     end
 
-    context "when there are no jobs left" do
+    context "when a check is still running" do
+      let(:audit) { create(:audit, :without_checks) }
+
       before do
-        allow(audit.checks).to receive(:remaining).and_return []
+        create(:check, :reachable, :completed, audit:)
+        create(:check, :auditable, :running, audit:)
+      end
+
+      it "does not update its completed_at timestamp" do
+        expect { audit.after_check_completed }.not_to change(audit, :completed_at)
+      end
+    end
+
+    context "when there are no jobs left" do
+      let(:audit) { create(:audit, :without_checks) }
+
+      before do
+        create(:check, :reachable, :completed, audit:)
+        create(:check, :auditable, :failed, audit:)
       end
 
       it "does not enqueue a new ProcessAuditJob" do
