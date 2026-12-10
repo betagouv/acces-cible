@@ -1,6 +1,6 @@
 <%# locals: (audit:, site_label:) %>
 <% if audit.completed_at %>
-  <% if audit.reachable.found %>
+  <% if audit.home_page_auditable? %>
     <% if audit.reachable.completed? && audit.reachable.redirected? %>
       <%= render "audits/redirect_callout", reachable: audit.reachable %>
     <% end %>
@@ -13,7 +13,7 @@
       <% end %>
     <% end %>
   <% else %>
-    <%= render "audits/unreachable", audit: %>
+    <%= render "audits/not_auditable", audit: %>
   <% end %>
 <% else %>
   <%= dsfr_callout(title: t("audits.show.pending_title"), html_attributes: { class: "fr-mb-3w" }) do %>

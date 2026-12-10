@@ -72,6 +72,32 @@ Sachantque("le site {string} redirige vers {string}") do |url, redirect_url|
           )
 end
 
+Sachantque("le site {string} répond avec le code HTTP {int}") do |url, status|
+  allow(Browser)
+    .to receive(:get)
+          .with(url)
+          .and_return(
+            body: fake_html,
+            status:,
+            error: nil,
+            content_type: "text/html",
+            current_url: url
+          )
+end
+
+Sachantque("le chargement du site {string} échoue avec l'erreur {string}") do |url, net_error|
+  allow(Browser)
+    .to receive(:get)
+          .with(url)
+          .and_return(
+            body: nil,
+            status: nil,
+            error: { type: "Ferrum::StatusError", message: "Request to #{url} failed (#{net_error})" },
+            content_type: nil,
+            current_url: nil
+          )
+end
+
 Sachantque("le site {string} renvoie {string} pour la page d'accueil") do |url, html|
   allow(Browser)
     .to receive(:get)
