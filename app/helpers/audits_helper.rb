@@ -181,6 +181,36 @@ module AuditsHelper
     end
   end
 
+  def http_status_label(status)
+    reason = HTTP::Response::Status.new(status).reason
+    reason ? "#{status} #{reason}" : status.to_s
+  end
+
+  def not_auditable_title(snapshot)
+    if snapshot&.responded?
+      t("audits.show.not_auditable.http_error.title")
+    else
+      t("audits.show.not_auditable.unreachable.title")
+    end
+  end
+
+  def not_auditable_intro(audit)
+    url = audit.site.normalized_url
+    snapshot = audit.home_page_snapshot
+    return t("audits.show.not_auditable.unreachable.intro", site: url) unless snapshot&.responded?
+
+    t("audits.show.not_auditable.http_error.intro", site: url, status: http_status_label(snapshot.status))
+  end
+
+  def http_error_advice(status)
+    case status
+    when 401, 403, 429 then t("audits.show.not_auditable.http_error.advice.access_denied")
+    when 404, 410 then t("audits.show.not_auditable.http_error.advice.not_found")
+    when 500.. then t("audits.show.not_auditable.http_error.advice.server_error")
+    else t("audits.show.not_auditable.http_error.advice.other")
+    end
+  end
+
   def site_link(site)
     site_label = t("audits.audit.row_label", url: site.normalized_url)
 

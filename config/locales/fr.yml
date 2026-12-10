@@ -268,6 +268,24 @@ fr:
       legend_violations:
         one: "%{count} en échec"
         other: "%{count} en échec"
+      not_auditable:
+        http_error:
+          advice:
+            access_denied: "Le site ne nous autorise pas à accéder à sa page d'accueil. Il peut bloquer les outils d'évaluation automatique comme Accès cible, être réservé à un réseau interne ou nécessiter une connexion à un compte. Contactez l'équipe technique du site pour permettre son évaluation."
+            not_found: "La page est introuvable à cette adresse. Vérifiez l'adresse du site, corrigez-la si nécessaire, puis lancez une nouvelle évaluation."
+            other: "Une erreur inattendue est survenue. Relancez l'évaluation dans quelques instants. Si le problème persiste, contactez l'équipe technique du site."
+            server_error: "Le serveur du site a rencontré un problème. Cette erreur peut être temporaire. Relancez l'évaluation dans quelques instants. Si le problème persiste, contactez l'équipe technique du site."
+          intro: "Le site %{site} a répondu avec une erreur (code HTTP %{status})."
+          title: Le site a retourné une erreur
+        no_checks_text: "La page d'accueil n'ayant pas pu être récupérée, aucune des quatre catégories (niveau déclaré, obligations légales, qualité de la déclaration, tests automatiques) n'a pu être évaluée."
+        no_checks_title: Aucune évaluation exécutée
+        no_evaluation: Aucune évaluation n'a pu être exécutée.
+        report_incorrect_result: "Si toutefois le résultat vous paraît incorrect, signalez-le en cliquant ici."
+        unreachable:
+          intro: "Le site %{site} n'est pas joignable actuellement."
+          title: Site injoignable
+          what_to_do_text_html: "<li><strong>L'adresse contient-elle « www » ?</strong> Certains sites ne répondent qu'avec ou sans « www ». Vérifiez l'adresse de votre site et lancez une nouvelle évaluation.</li><li><strong>Avez-vous fait une erreur dans l'adresse de votre site ?</strong> Vérifiez que l'adresse est correcte et lancez une nouvelle évaluation.</li><li><strong>Le site est-il temporairement injoignable ?</strong> S'il est indisponible, lancez une nouvelle évaluation du site plus tard.</li>"
+        what_to_do_title: Que faire ?
       overall_score: Note globale
       page_tested: "Page testée :"
       pending_text: "Cette évaluation n'est pas encore terminée."
@@ -297,13 +315,6 @@ fr:
       tab_obligations: Obligations & déclaration
       tabs_label: Résultat de l'évaluation
       title: Résultat de l'évaluation
-      unreachable_intro: "Le site %{site} n'est pas joignable actuellement. Aucune évaluation n'a pu être exécutée."
-      unreachable_no_checks_text: "Le site n'étant pas joignable, aucune des quatre catégories (niveau déclaré, obligations légales, qualité de la déclaration, tests automatiques) n'a pu être évaluée."
-      unreachable_no_checks_title: Aucune évaluation exécutée
-      unreachable_report_incorrect_result: "Si toutefois le résultat vous paraît incorrect, signalez-le en cliquant ici."
-      unreachable_title: Site injoignable
-      unreachable_what_to_do_text_html: "<li><strong>L'adresse contient-elle « www » ?</strong> Certains sites ne répondent qu'avec ou sans « www ». Vérifiez l'adresse de votre site et lancez une nouvelle évaluation.</li><li><strong>Avez-vous fait une erreur dans l'adresse de votre site ?</strong> Vérifiez que l'adresse est correcte et lancez une nouvelle évaluation.</li><li><strong>Le site est-il temporairement injoignable ?</strong> S'il est indisponible, lancez une nouvelle évaluation du site plus tard.</li>"
-      unreachable_what_to_do_title: Que faire ?
       value_found: Valeur trouvée
     modals:
       columns:
