@@ -1,8 +1,7 @@
-if Rails.env.production?
+unless Rails.env.local?
   Sentry.init do |config|
     config.dsn = Rails.application.credentials.dig(:sentry, :dsn)
     config.breadcrumbs_logger = [:active_support_logger, :http_logger]
-    config.environment = :staging if Rails.application.staging?
     config.release = ENV["CONTAINER_VERSION"]
 
     # Enable structured logging
@@ -33,7 +32,7 @@ if Rails.env.production?
     end
 
     # Environment-specific performance and debugging settings
-    if Rails.application.staging?
+    if Rails.env.staging?
       config.traces_sample_rate = 0.1
       config.profiles_sample_rate = 0.8
       config.include_local_variables = true

@@ -11,6 +11,8 @@ development:
 test:
   <<: *default
 
-production:
+production: &production
   database: cache
   <<: *default
+
+staging: *production

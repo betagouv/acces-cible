@@ -4,7 +4,7 @@
       tagline: t("global.service_description"),
       html_attributes: {
         id: :nav,
-        class: class_names(development: Rails.env.development?, staging: Rails.application.staging?)
+        class: class_names(development: Rails.env.development?, staging: Rails.env.staging?)
       }) do |header| %>
   <%= header.with_direct_link_simple title: t("pages.home.title"), path: root_path, active: current_page?(root_path) %>
 
