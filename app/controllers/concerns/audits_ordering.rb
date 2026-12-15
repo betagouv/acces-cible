@@ -31,8 +31,8 @@ module AuditsOrdering
     when "plan" then check_value(Checks::AnalyzePlan, :found)
     when "reachable" then reachable_value
     when "schema" then check_value(Checks::AnalyzeSchema, :found)
-    when "plan_quality" then check_value(Checks::AnalyzePlan.where(found: true), :conform)
-    when "schema_quality" then check_value(Checks::AnalyzeSchema.where(found: true), :conform)
+    when "plan_quality" then plan_quality_value
+    when "schema_quality" then schema_quality_value
     when "site" then site_value
     when "tags" then "sites.tags_count"
     end
@@ -76,6 +76,14 @@ module AuditsOrdering
 
   def law_article_value
     check_value(Checks::AnalyzeAccessibilityPage.in_state(:completed), "COALESCE(checks.data->>'mentions_article', '') NOT IN ('', 'false')")
+  end
+
+  def plan_quality_value
+    check_value(Checks::AnalyzePlan.where(found: true), "COALESCE(checks.conform, false)")
+  end
+
+  def schema_quality_value
+    check_value(Checks::AnalyzeSchema.where(found: true), "COALESCE(checks.conform, false)")
   end
 
   def automated_tests_passed_value
