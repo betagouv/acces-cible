@@ -72,6 +72,10 @@ Sachantque("le site {string} redirige vers {string}") do |url, redirect_url|
           )
 end
 
+Sachantque("le site {string} ne répond pas") do |url|
+  allow(Browser).to receive(:get).with(url).and_return({})
+end
+
 Sachantque("le site {string} renvoie {string} pour la page d'accueil") do |url, html|
   allow(Browser)
     .to receive(:get)

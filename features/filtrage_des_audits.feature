@@ -48,6 +48,19 @@ Fonctionnalité: Filtrage des évaluations depuis la modale "Plus de filtres"
       | beta.gouv.fr  |
       | alpha.gouv.fr |
 
+  Scénario: Un agent peut trier les évaluations par site joignable
+    Sachant que le site "https://alpha.gouv.fr/" renvoie une réponse HTML normale pour la page d'accueil
+    Et que le site "https://beta.gouv.fr/" ne répond pas
+    Et que j'importe le fichier CSV "tmp/sites.csv"
+    Et que toutes les tâches de fond sont terminées
+    Et que je clique sur "Mes évaluations"
+    Et que je coche "Site joignable"
+    Et que je clique sur le premier lien ou bouton "Appliquer"
+    Quand je clique sur "Trier par Site joignable croissant"
+    Alors la colonne "Site" du tableau "Mes évaluations" contient dans l'ordre :
+      | beta.gouv.fr  |
+      | alpha.gouv.fr |
+
   Plan du scénario: Un agent peut trier les évaluations par qualité du schéma ou du plan
     Sachant que le site "https://alpha.gouv.fr/" renvoie une réponse HTML normale pour la page d'accueil
     Et que le site "https://beta.gouv.fr/" renvoie une réponse HTML normale pour la page d'accueil

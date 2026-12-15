@@ -55,7 +55,7 @@ module AuditsOrdering
   end
 
   def reachable_value
-    check_value(Checks::Reachable.done, "CASE WHEN NOT checks.found THEN 'unreachable' WHEN checks.data->>'redirect_url' IS NOT NULL THEN 'redirected' ELSE 'reachable' END")
+    check_value(Checks::Reachable.done, :found)
   end
 
   def accessibility_page_value
