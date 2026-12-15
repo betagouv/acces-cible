@@ -118,7 +118,7 @@ class Browser
         extensions: [STEALTH_EXTENSION],
         browser_options: browser_options
       }.tap do |options|
-        if Rails.env.production?
+        unless Rails.env.local?
           chrome_path = ENV["GOOGLE_CHROME_SHIM"]
 
           options[:browser_path] = chrome_path if chrome_path.present?
