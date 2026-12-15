@@ -20,13 +20,13 @@ module AuditsOrdering
     when "compliance_rate" then compliance_rate_value
     when "declaration_date" then declaration_text_value("audit_date")
     when "auditor", "standard", "contact_email", "contact_form" then declaration_text_value(column)
-    when "declaration_quality" then "audits.declaration_quality_score"
+    when "declaration_quality" then score_value("audits.declaration_quality_score")
     when "declaration_format" then check_value(Checks::AccessibilityPageHeading.in_state(:completed), :conform)
     when "declared_level" then declared_level_value
     when "evaluator" then "users.name"
     when "last_audit_at" then "audits.completed_at"
     when "law_article" then law_article_value
-    when "legal_obligations" then "audits.legal_obligation_score"
+    when "legal_obligations" then score_value("audits.legal_obligation_score")
     when "organization_label" then "teams.organization_label"
     when "plan" then check_value(Checks::AnalyzePlan, :found)
     when "reachable" then reachable_value
@@ -76,6 +76,10 @@ module AuditsOrdering
 
   def law_article_value
     check_value(Checks::AnalyzeAccessibilityPage.in_state(:completed), "COALESCE(checks.data->>'mentions_article', '') NOT IN ('', 'false')")
+  end
+
+  def score_value(column)
+    check_value(Checks::FindAccessibilityPage.where(found: true), column)
   end
 
   def plan_quality_value

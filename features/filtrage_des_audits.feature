@@ -78,6 +78,8 @@ Fonctionnalité: Filtrage des évaluations depuis la modale "Plus de filtres"
       | alpha.gouv.fr |
 
     Exemples:
-      | colonne                      | contenu                       |
-      | Schéma pluriannuel (qualité) | schéma annuel d'accessibilité |
-      | Plan d'action (qualité)      | plan annuel d'accessibilité   |
+      | colonne                         | contenu                       |
+      | Schéma pluriannuel (qualité)    | schéma annuel d'accessibilité |
+      | Plan d'action (qualité)         | plan annuel d'accessibilité   |
+      | Respect des obligations légales | schéma annuel d'accessibilité |
+      | Qualité de la déclaration       | schéma annuel d'accessibilité |
