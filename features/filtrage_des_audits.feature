@@ -47,3 +47,24 @@ Fonctionnalité: Filtrage des évaluations depuis la modale "Plus de filtres"
     Alors la colonne "Site" du tableau "Mes évaluations" contient dans l'ordre :
       | beta.gouv.fr  |
       | alpha.gouv.fr |
+
+  Plan du scénario: Un agent peut trier les évaluations par qualité du schéma ou du plan
+    Sachant que le site "https://alpha.gouv.fr/" renvoie une réponse HTML normale pour la page d'accueil
+    Et que le site "https://beta.gouv.fr/" renvoie une réponse HTML normale pour la page d'accueil
+    Et que je rajoute un site "https://alpha.gouv.fr/"
+    Et que toutes les tâches de fond sont terminées
+    Et que le site "https://beta.gouv.fr/" renvoie "<contenu>" pour la déclaration d'accessibilité
+    Et que je rajoute un site "https://beta.gouv.fr/"
+    Et que toutes les tâches de fond sont terminées
+    Et que je clique sur "Mes évaluations"
+    Et que je coche "<colonne>"
+    Et que je clique sur le premier lien ou bouton "Appliquer"
+    Quand je clique sur "Trier par <colonne> croissant"
+    Alors la colonne "Site" du tableau "Mes évaluations" contient dans l'ordre :
+      | beta.gouv.fr  |
+      | alpha.gouv.fr |
+
+    Exemples:
+      | colonne                      | contenu                       |
+      | Schéma pluriannuel (qualité) | schéma annuel d'accessibilité |
+      | Plan d'action (qualité)      | plan annuel d'accessibilité   |
