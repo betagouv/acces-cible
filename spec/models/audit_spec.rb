@@ -97,6 +97,28 @@ RSpec.describe Audit do
     end
   end
 
+  describe "#home_page_auditable?" do
+    subject(:audit) { create(:audit) }
+
+    context "when the home page snapshot is a 200 HTML page" do
+      before { create(:page_snapshot, audit:, status: 200, content_type: "text/html") }
+
+      it { is_expected.to be_home_page_auditable }
+    end
+
+    context "when the home page snapshot is an HTTP error" do
+      before { create(:page_snapshot, audit:, status: 404) }
+
+      it { is_expected.not_to be_home_page_auditable }
+    end
+
+    context "when there is no home page snapshot and the site was reachable" do
+      before { audit.reachable.update!(found: true) }
+
+      it { is_expected.to be_home_page_auditable }
+    end
+  end
+
   describe "#status_from_checks" do
     subject { audit.status_from_checks }
 
