@@ -41,9 +41,15 @@ module AuditsFiltering
   def filter_value(column)
     case column
     when "declaration_date", "standard", "auditor", "contact_email", "contact_form" then "(#{column_value(column)} IS NOT NULL)"
-    when "reachable" then check_value(Checks::Reachable.done, "CASE WHEN NOT checks.found THEN 'unreachable' WHEN checks.data->>'redirect_url' IS NOT NULL THEN 'redirected' ELSE 'reachable' END")
+    when "reachable" then reachable_value
     else column_value(column)
     end
+  end
+
+  def reachable_value
+    status = "CASE WHEN NOT checks.found THEN 'unreachable' WHEN checks.data->>'redirect_url' IS NOT NULL THEN 'redirected' ELSE 'reachable' END"
+
+    "(#{Checks::Reachable.done.where("checks.audit_id = audits.id").select(status).to_sql})"
   end
 
   def filter_by_query(scope)
