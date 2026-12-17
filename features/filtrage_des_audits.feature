@@ -3,7 +3,7 @@
 Fonctionnalité: Filtrage des évaluations depuis la modale "Plus de filtres"
 
   Contexte:
-    Sachant que je suis "marie.curie@gouv.fr" avec le SIRET 123 de l'organisation "DINUM"
+    Sachant que je suis "Marie Curie" avec pour email "marie.curie@gouv.fr" et le SIRET 123 de l'organisation "DINUM"
     Et que je me pro-connecte
     Et que je possède un fichier "tmp/sites.csv" qui contient
       """
