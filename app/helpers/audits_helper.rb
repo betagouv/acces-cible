@@ -158,12 +158,12 @@ module AuditsHelper
 
   def audit_cell(audit, column)
     value = AuditColumns.value(audit, column)
+    return tag.td(audit_date_link(audit, value)) if column == "last_audit_at"
     return tag.td(muted_dash, class: "fr-cell--center") if value == AuditColumns::DASH
 
     case column
     when "site" then tag.th(site_link(audit.site))
     when "evaluator", "organization_label" then tag.td(truncated_value(value))
-    when "last_audit_at" then tag.td(audit_date_link(audit))
     when "tags" then tag.td(site_tags(audit.site), class: "fr-cell--multiline")
     else tag.td(audit_cell_content(column, value), class: "fr-cell--center")
     end
@@ -197,13 +197,11 @@ module AuditsHelper
     end
   end
 
-  def audit_date_link(audit)
-    local_time = audit.created_at.in_time_zone
-    date = l(local_time, format: :complete)
+  def audit_date_link(audit, date)
     label = t("audits.audit.audit_label", url: audit.site.normalized_url, date:)
 
     dsfr_link_to site_audit_path(audit.site, audit), class: "ac-row-link__stretched", "aria-label": label do
-      time_tag local_time, date
+      audit.completed_at ? time_tag(audit.completed_at.in_time_zone, date) : date
     end
   end
 

@@ -38,6 +38,14 @@ RSpec.describe AuditColumns do
       it { is_expected.to eq(described_class::DASH) }
     end
 
+    context "with a running audit" do
+      let(:column) { "last_audit_at" }
+
+      before { audit.update!(completed_at: nil) }
+
+      it { is_expected.to eq(described_class::DASH) }
+    end
+
     context "with an unreachable site" do
       let!(:reachable) { create(:check, :reachable, :failed, audit:) }
       let!(:dependent_checks) { (Check.names - [:reachable]).map { |type| create(:check, type, :aborted, audit:) } }

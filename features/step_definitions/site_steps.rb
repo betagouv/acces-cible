@@ -72,6 +72,10 @@ Sachantque("le site {string} redirige vers {string}") do |url, redirect_url|
           )
 end
 
+Sachantque("le site {string} ne répond pas") do |url|
+  allow(Browser).to receive(:get).with(url).and_return({})
+end
+
 Sachantque("le site {string} renvoie {string} pour la page d'accueil") do |url, html|
   allow(Browser)
     .to receive(:get)
@@ -273,5 +277,26 @@ end
 Quand("je coche toutes les cases de la modale des colonnes") do
   within("#columns-modal") do
     all(:checkbox).each(&:check)
+  end
+end
+
+Sachantque("les documents suivants sont joignables :") do |table|
+  allow(Browser).to receive(:reachable?).and_call_original
+  table.raw.flatten.each { |url| allow(Browser).to receive(:reachable?).with(url).and_return(true) }
+end
+
+Alors("les colonnes {string} et {string} du tableau {string} contiennent dans l'ordre :") do |first_column, second_column, caption, table|
+  within_table(caption) do
+    headers = all("thead th").map(&:text)
+    rows = all("tbody tr").map do |row|
+      cells = row.all("th, td")
+      [first_column, second_column].map do |column|
+        cell = cells[headers.index(column)]
+        rating = cell.first("[role=img]", minimum: 0)
+        rating ? rating["aria-label"] : cell.text.squish
+      end
+    end
+
+    expect(rows).to eq(table.raw)
   end
 end

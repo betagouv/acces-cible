@@ -3,7 +3,7 @@
 Fonctionnalité: Export d'un CSV
 
   Contexte:
-    Sachant que je suis "marie.curie@gouv.fr" avec le SIRET 123 de l'organisation "DINUM"
+    Sachant que je suis "Marie Curie" avec pour email "marie.curie@gouv.fr" et le SIRET 123 de l'organisation "DINUM"
     Et que je me pro-connecte
     Et que je rajoute un site "https://foobar.com/"
     Et que le site "https://foobar.com/" renvoie une réponse HTML normale pour la page d'accueil
