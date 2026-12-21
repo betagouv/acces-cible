@@ -3,14 +3,14 @@ module AuditsOrdering
 
   DEFAULT_COLUMN = "last_audit_at".freeze
   DEFAULT_DIRECTION = "desc".freeze
-  COLUMNS = {
+  AUDIT_INFOS = {
     "evaluator" => "users.name",
     "last_audit_at" => "audits.completed_at",
     "organization_label" => "teams.organization_label",
     "site" => "regexp_replace(sites.normalized_url, '^www[0-9]?\\.', '')",
     "tags" => "NULLIF(sites.tags_count, 0)",
   }.freeze
-  CHECK_COLUMNS = {
+  CHECKS = {
     "accessibility_mention" => { type: "Checks::AccessibilityMention", states: %w[completed], value: "checks.found" },
     "accessibility_page" => { type: "Checks::FindAccessibilityPage", states: %w[completed failed errored], value: "checks.found" },
     "auditor" => { type: "Checks::AnalyzeAccessibilityPage", states: %w[completed], value: "checks.data->>'auditor'" },
@@ -23,14 +23,14 @@ module AuditsOrdering
     "contact_form" => { type: "Checks::AnalyzeAccessibilityPage", states: %w[completed], value: "checks.data->>'contact_form'" },
     "declaration_date" => { type: "Checks::AnalyzeAccessibilityPage", states: %w[completed], value: "checks.data->>'audit_date'" },
     "declaration_format" => { type: "Checks::AccessibilityPageHeading", states: %w[completed], value: "checks.conform" },
-    "declaration_quality" => { type: "Checks::FindAccessibilityPage", states: %w[completed], value: "audits.declaration_quality_score" },
+    "declaration_quality" => { type: "Checks::FindAccessibilityPage", states: %w[completed], value: "CASE WHEN checks.found THEN audits.declaration_quality_score END" },
     "declared_level" => { type: "Checks::AccessibilityMention", states: %w[completed], value: "checks.data->>'mention'" },
     "law_article" => { type: "Checks::AnalyzeAccessibilityPage", states: %w[completed], value: "(checks.data->>'mentions_article')::boolean" },
-    "legal_obligations" => { type: "Checks::FindAccessibilityPage", states: %w[completed], value: "audits.legal_obligation_score" },
-    "plan" => { type: "Checks::AnalyzePlan", states: %w[completed failed errored], value: "checks.found" },
+    "legal_obligations" => { type: "Checks::FindAccessibilityPage", states: %w[completed], value: "CASE WHEN checks.found THEN audits.legal_obligation_score END" },
+    "plan" => { type: "Checks::AnalyzePlan", states: %w[completed failed errored], value: "CASE WHEN audits.accessibility_page_url IS NOT NULL THEN checks.found END" },
     "plan_quality" => { type: "Checks::AnalyzePlan", states: %w[completed], value: "COALESCE(checks.conform, false)" },
     "reachable" => { type: "Checks::Reachable", states: %w[completed failed errored], value: "checks.found" },
-    "schema" => { type: "Checks::AnalyzeSchema", states: %w[completed failed errored], value: "checks.found" },
+    "schema" => { type: "Checks::AnalyzeSchema", states: %w[completed failed errored], value: "CASE WHEN audits.accessibility_page_url IS NOT NULL THEN checks.found END" },
     "schema_quality" => { type: "Checks::AnalyzeSchema", states: %w[completed], value: "COALESCE(checks.conform, false)" },
     "standard" => { type: "Checks::AnalyzeAccessibilityPage", states: %w[completed], value: "checks.data->>'standard'" },
   }.freeze
@@ -42,11 +42,11 @@ module AuditsOrdering
   private
 
   def column_value(column)
-    return COLUMNS[column] if COLUMNS.key?(column)
-    return unless CHECK_COLUMNS.key?(column)
+    return AUDIT_INFOS[column] if AUDIT_INFOS.key?(column)
+    return unless CHECKS.key?(column)
 
-    check = CHECK_COLUMNS[column]
-    "(#{Check.where(type: check[:type]).in_state(*check[:states]).where("checks.audit_id = audits.id").select(check[:value]).to_sql})"
+    config = CHECKS[column]
+    "(#{Check.where(type: config[:type]).in_state(*config[:states]).where("checks.audit_id = audits.id").select(config[:value]).to_sql})"
   end
 
   def sortable_column?(column)
