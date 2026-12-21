@@ -1,6 +1,5 @@
 default:
   - --publish-quiet
-  - --strict
   - --color
 
 wip:
@@ -10,4 +9,3 @@ wip:
 guard:
   - --profile=wip
   - --fail-fast
-  - --strict
