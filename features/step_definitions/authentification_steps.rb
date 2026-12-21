@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-def fake_auth_hash(email, siret, org)
-  user = FactoryBot.build(:user, email:, siret:, name: "Amanda Rousseau")
+def fake_auth_hash(email, siret, org, name)
+  user = FactoryBot.build(:user, email:, siret:, name:)
 
   OmniAuth::AuthHash.new(
     {
@@ -21,8 +21,8 @@ def fake_auth_hash(email, siret, org)
   )
 end
 
-Quand("je suis {string} avec le SIRET {int} de l'organisation {string}") do |email, siret, org|
-  OmniAuth.config.mock_auth[:proconnect] = fake_auth_hash(email, siret, org)
+Quand("je suis {string} avec pour email {string} et le SIRET {int} de l'organisation {string}") do |name, email, siret, org|
+  OmniAuth.config.mock_auth[:proconnect] = fake_auth_hash(email, siret, org, name)
 end
 
 Quand("je me pro-connecte") do

@@ -129,7 +129,7 @@ fr:
         declared_level: Niveau d'accessibilité déclaré
         evaluated_url: Url évaluée
         evaluator: Évaluateur
-        last_audit_at: Lancée le
+        last_audit_at: Terminée le
         law_article: Article de loi
         legal_obligations: Respect des obligations légales (note /4)
         organization_label: Organisation
@@ -179,7 +179,7 @@ fr:
         declaration_quality: Qualité de la déclaration
         declared_level: Niveau d'accessibilité déclaré
         evaluator: Évaluateur
-        last_audit_at: Lancée le
+        last_audit_at: Terminée le
         law_article: Article de loi
         legal_obligations: Respect des obligations légales
         organization_label: Organisation
