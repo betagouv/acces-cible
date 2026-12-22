@@ -35,6 +35,7 @@ spec/examples.txt
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+/config/credentials/*.key
 # Ignore test credentials key
 /config/credentials/test.yml.enc
 
