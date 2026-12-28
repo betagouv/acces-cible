@@ -54,6 +54,38 @@ RSpec.describe Checks::RunAxeOnHomepage do
     end
   end
 
+  describe "#analyze!" do
+    subject(:analysis) { check.send(:analyze!) }
+
+    let(:rule) { { "id" => "list", "nodes" => [] } }
+
+    before { allow(check).to receive(:run_axe_check).and_return(axe_results) }
+
+    context "when a rule is both passed and violated" do
+      let(:axe_results) { { "passes" => [rule], "violations" => [rule] } }
+
+      it "counts it as a violation" do
+        expect(analysis).to include(passes: 0, violations: 1)
+      end
+    end
+
+    context "when a rule is both passed and incomplete" do
+      let(:axe_results) { { "passes" => [rule], "incomplete" => [rule] } }
+
+      it "counts it as incomplete" do
+        expect(analysis).to include(passes: 0, incomplete: 1)
+      end
+    end
+
+    context "when a rule is both incomplete and violated" do
+      let(:axe_results) { { "incomplete" => [rule], "violations" => [rule] } }
+
+      it "counts it as a violation" do
+        expect(analysis).to include(incomplete: 0, violations: 1)
+      end
+    end
+  end
+
   describe "#violation_data" do
     subject(:violation_data) { check.violation_data }
 
