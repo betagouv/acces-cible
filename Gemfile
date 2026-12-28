@@ -90,7 +90,7 @@ gem "cld"
 # FIXME: Pin hashie gem
 # Pro connect gem is using hashie and latest release broke the pro connect gem
 # https://github.com/hashie/hashie/pull/639
-gem "hashie", "~> 5"
+gem "hashie", "~> 6"
 
 group :development, :test do
   gem "debug"
