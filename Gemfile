@@ -116,7 +116,7 @@ group :development do
   gem "rack-mini-profiler"
   gem "memory_profiler"
   gem "stackprof"
-  gem "i18n-tasks", "~> 1.2.1"
+  gem "i18n-tasks", "~> 1.3.0"
 end
 
 group :test do
