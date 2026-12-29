@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.1](https://github.com/betagouv/acces-cible/compare/v3.3.0...v3.3.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* show 106 RGAA criteria instead of 105 ([#866](https://github.com/betagouv/acces-cible/issues/866)) ([1dfee2f](https://github.com/betagouv/acces-cible/commit/1dfee2f838881be09245659aaa1a95ebfa1c74bb))
+
 ## [3.3.0](https://github.com/betagouv/acces-cible/compare/v3.2.0...v3.3.0) (2026-12-21)
 
 
