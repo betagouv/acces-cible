@@ -215,7 +215,7 @@ fr:
       automated_tests_incomplete_title: Résultats détaillés indisponibles
       automated_tests_results: "%{count} / %{total} réussis"
       automated_tests_title: Tests automatiques du RGAA
-      automated_tests_warning_text: "Les tests automatiques du RGAA ne couvrent que 44 des 105 critères du RGAA. Les critères non couverts doivent être vérifiés par un auditeur agréé. Les tests automatiques ne se substituent pas à un audit d'accessibilité complet."
+      automated_tests_warning_text: "Les tests automatiques du RGAA ne couvrent que 44 des 106 critères du RGAA. Les critères non couverts doivent être vérifiés par un auditeur agréé. Les tests automatiques ne se substituent pas à un audit d'accessibilité complet."
       automated_tests_warning_title: Attention
       bar_label: "Sur %{total} tests : %{details}"
       breadcrumb_current: "Évaluation du %{date}"
