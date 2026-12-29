@@ -10,7 +10,7 @@ Fonctionnalité: Accueil
     Alors la page contient "Accès cible"
 
   Scénario: Un agent se connecte pour la première fois
-    Sachant que je suis "amanda.rousseau@gouv.fr" avec le SIRET 123 de l'organisation "DINUM"
+    Sachant que je suis "Amanda Rousseau" avec pour email "amanda.rousseau@gouv.fr" et le SIRET 123 de l'organisation "DINUM"
     Quand je me pro-connecte
     Alors la page contient "Vous êtes maintenant connecté•e."
     Alors l'en-tête contient "Amanda Rousseau"
@@ -20,7 +20,7 @@ Fonctionnalité: Accueil
   Règle: La page d'accueil affiche les statistiques
 
     Contexte:
-      Sachant que je suis "amanda.rousseau@gouv.fr" avec le SIRET 123 de l'organisation "DINUM"
+      Sachant que je suis "Amanda Rousseau" avec pour email "amanda.rousseau@gouv.fr" et le SIRET 123 de l'organisation "DINUM"
       Et que je me pro-connecte
       Et que je rajoute un CSV de 3 sites
       Et que je rajoute un site "https://foobar.com/"
@@ -34,7 +34,7 @@ Fonctionnalité: Accueil
 
     Scénario: Un agent connecté ne voit pas les statistiques d'un autre agent d'un autre organisation
       Quand je clique sur "Se déconnecter"
-      Sachant que je suis "marie.curie@gouv.fr" avec le SIRET 456 de l'organisation "Ministère de la Santé"
+      Sachant que je suis "Marie Curie" avec pour email "marie.curie@gouv.fr" et le SIRET 456 de l'organisation "Ministère de la Santé"
       Et que je me pro-connecte
       Et que je rajoute un site "https://foobar.com/"
       Quand je me rends sur la page d'accueil

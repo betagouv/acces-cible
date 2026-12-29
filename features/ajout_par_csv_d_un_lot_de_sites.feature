@@ -3,7 +3,7 @@
 Fonctionnalité: Ajout par CSV d'un lot de sites
 
   Contexte:
-    Sachant que je suis "marie.curie@gouv.fr" avec le SIRET 123 de l'organisation "DINUM"
+    Sachant que je suis "Marie Curie" avec pour email "marie.curie@gouv.fr" et le SIRET 123 de l'organisation "DINUM"
     Et que je me pro-connecte
     Et que je choisis "Mes évaluations" dans le menu principal
     Et que je clique sur "Lancer une évaluation"

@@ -58,8 +58,8 @@ RSpec.describe ApplicationHelper do
     end
 
     context "when no current sort exists", :aggregate_failures do
-      it "generates a link with ascending sort parameter" do
-        expect(decoded_href).to eq("/?page=2&sort[name]=asc")
+      it "generates a link with ascending sort parameter on the first page" do
+        expect(decoded_href).to eq("/?sort[name]=asc")
         expect(sortable_header).to have_text("Name")
         expect(sortable_header).not_to include("fr-icon-arrow")
         expect(sortable_header).to have_selector("a[title='Sort by Name ascending']")
@@ -139,16 +139,16 @@ RSpec.describe ApplicationHelper do
       expect(helper.aria_sort(:name)).to be_nil
     end
 
-    it 'returns descending when current sort is asc' do
+    it 'returns ascending when current sort is asc' do
       allow(helper).to receive(:params).and_return({ sort: { name: 'asc' } })
 
-      expect(helper.aria_sort(:name)).to eq('aria-sort=descending')
+      expect(helper.aria_sort(:name)).to eq('aria-sort=ascending')
     end
 
-    it 'returns ascending when current sort is descending' do
+    it 'returns descending when current sort is desc' do
       allow(helper).to receive(:params).and_return({ sort: { name: 'desc' } })
 
-      expect(helper.aria_sort(:name)).to eq('aria-sort=ascending')
+      expect(helper.aria_sort(:name)).to eq('aria-sort=descending')
     end
   end
 

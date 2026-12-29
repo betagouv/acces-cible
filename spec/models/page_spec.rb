@@ -520,6 +520,15 @@ RSpec.describe Page do
       expect(page.links.collect(&:text)).not_to include("Section")
     end
 
+    context "when the page is on another host than the root" do
+      let(:url) { "https://accessibilite.example.com/ville/" }
+      let(:body) { %(<a href="/assets/plan.docx">Plan</a>) }
+
+      it "resolves relative links against the page URL" do
+        expect(page.links(skip_files: false).collect(&:href)).to eq(["https://accessibilite.example.com/assets/plan.docx"])
+      end
+    end
+
     context "with fragment URLs" do
       let(:body) do
         <<~HTML
@@ -534,6 +543,7 @@ RSpec.describe Page do
     end
 
     context "with route fragment links used by single page applications" do
+      let(:url) { "https://éxample.com/#/accueil" }
       let(:body) { '<a href="#/pages/accessibilite">Accessibilité</a>' }
 
       it "keeps route fragments" do

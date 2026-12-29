@@ -66,7 +66,7 @@ module AuditColumns
       when "declared_level" then check_status(mention) if mention.found
       when "evaluated_url" then audit.site.url
       when "evaluator" then audit.user.to_s
-      when "last_audit_at" then I18n.l(audit.created_at.in_time_zone, format: :complete)
+      when "last_audit_at" then I18n.l(audit.completed_at.in_time_zone, format: :complete) if audit.completed_at
       when "law_article" then presence(accessibility_analysis.mentions_article) if accessibility_analysis.completed?
       when "legal_obligations" then audit.legal_obligation_score.to_i if accessibility_page.found?
       when "organization_label" then audit.user.team.organization_label

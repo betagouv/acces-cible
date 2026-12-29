@@ -53,7 +53,7 @@ module ApplicationHelper
   def sortable_header(text, param, **options)
     current_sort = params.dig(:sort, param)&.downcase&.to_sym
     direction = current_sort == :asc ? :desc : :asc
-    link_params = params.permit(:page, :limit, filter: {}, sort: {}).merge(sort: { param => direction })
+    link_params = params.permit(:limit, filter: {}, sort: {}).merge(sort: { param => direction })
     link_text = t("shared.sort_by", column: text, direction: t("shared.#{direction}"))
     options[:title] ||= link_text
     options["aria-label"] ||= link_text
@@ -74,7 +74,7 @@ module ApplicationHelper
   def aria_sort(param)
     return unless (current_sort = params.dig(:sort, param)&.downcase&.to_sym)
 
-    "aria-sort=#{current_sort == :asc ? :descending : :ascending}"
+    "aria-sort=#{current_sort == :asc ? :ascending : :descending}"
   end
 
   def root?

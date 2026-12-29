@@ -6,22 +6,18 @@ module Checks
     PRIORITY = 23
     MAX_YEAR_GAP = 2
     # Matches various forms of "schéma/schema" accessibility links:
-    # - "schéma pluriannuel de/d' accessibilité (numérique)" or "schéma pluriannuel RGAA"
-    # - "schéma annuel d'accessibilité"
+    # - "schéma (pluri)annuel (de/d') accessibilité (numérique)" or "schéma pluriannuel RGAA"
     # - "schéma d'accessibilité numérique/pluriannuel"
     # - "accessibilité numérique — schéma annuel" (with various dash types)
     PATTERN = /
+      sch[eé]mas?\s*
       (?:
-        sch[eé]ma\s+
-        (?:
-          pluri-?annuel\s+\d{4}(?:\s*[-–]\s*\d{4})?|
-          pluri-?annuel\s+(?:de\s+(?:mise\s+en\s+|l[''])?|d['’])accessibilit[eé](?:\s+num[eé]rique)?(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
-          pluri-?annuel\s+rgaa(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
-          annuel\s+d['’]accessibilit[eé](?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
-          d['’]accessibilit[eé]\s+(?:num[eé]rique|pluri-?annuel)(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?
-        )|
-        accessibilit[eé]\s+num[eé]rique\s+[—–-]\s+sch[eé]ma\s+annuel(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?
-      )
+        (?:pluri-?)?annuels?\s+\d{4}(?:\s*[-–]\s*\d{4})?|
+        (?:pluri-?)?annuels?\s*(?:de\s+(?:mise\s+en\s+|l['’])?|d['’]?)?accessibilit[eé](?:\s+num[eé]rique)?(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
+        pluri-?annuels?\s+rgaa(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?|
+        d['’]?accessibilit[eé]\s+(?:num[eé]rique|pluri-?annuel)(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?
+      )|
+      accessibilit[eé]\s+num[eé]rique\s+[—–-]\s+sch[eé]ma\s+annuel(?:\s+\d{4}(?:\s*[-–]\s*\d{4})?)?
     /xi
   end
 end

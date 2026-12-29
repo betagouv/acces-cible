@@ -58,7 +58,7 @@ class Audit < ApplicationRecord
   end
 
   def complete?
-    checks.remaining.none?
+    checks.in_state(:pending, :blocked, :ready, :running).none?
   end
 
   def after_check_completed
