@@ -113,6 +113,12 @@ class Audit < ApplicationRecord
       .each { |other_check| other_check.transition_to!(:aborted) }
   end
 
+  def home_page_auditable?
+    return reachable.found? unless home_page_snapshot
+
+    home_page_snapshot.auditable?
+  end
+
   def page_for(kind)
     snapshot = page_snapshots.find_by(kind:)
     return unless snapshot&.html?

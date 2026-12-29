@@ -1,0 +1,20 @@
+<% snapshot = audit.home_page_snapshot %>
+
+<%= dsfr_callout(title: not_auditable_title(snapshot), header_level: 2, icon_name: :none, accent: "pink-tuile", html_attributes: { class: "fr-mb-3w" }) do %>
+  <%= not_auditable_intro(audit) %><br>
+  <%= t("audits.show.not_auditable.no_evaluation") %>
+<% end %>
+
+<h2 class="fr-h4 fr-mb-1w"><%= t("audits.show.not_auditable.no_checks_title") %></h2>
+<p class="fr-mb-3w"><%= t("audits.show.not_auditable.no_checks_text") %></p>
+
+<h2 class="fr-h4 fr-mb-1w"><%= t("audits.show.not_auditable.what_to_do_title") %></h2>
+<% if snapshot&.responded? %>
+  <p class="fr-mb-2w"><%= http_error_advice(snapshot.status) %></p>
+<% else %>
+  <ul class="fr-mb-2w"><%= t("audits.show.not_auditable.unreachable.what_to_do_text_html") %></ul>
+<% end %>
+
+<p class="fr-text--sm fr-mb-2w">
+  <%= external_link_to(jdma_form_url, t("audits.show.not_auditable.report_incorrect_result")) %>
+</p>
