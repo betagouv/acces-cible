@@ -35,7 +35,7 @@ module Checks
     }.freeze
     RGAA_AXE_RULES = AXE_RULE_TO_RGAA_CRITERION.keys.to_json.freeze
     RGAA_CRITERION_DOCUMENTATION_BASE_URL = "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests".freeze
-    LEGACY_STATUSES = { "passed" => "passes", "violation" => "violations", "unknown" => "incomplete", "inapplicable" => "inapplicable" }.freeze
+    LEGACY_STATUSES = { "violation" => "violations", "unknown" => "incomplete", "passed" => "passes", "inapplicable" => "inapplicable" }.freeze
     STATUSES = LEGACY_STATUSES.values.freeze
 
     store_accessor :data, :passes, :incomplete, :inapplicable, :violations, :issues_total, :axe_rule_results
@@ -167,7 +167,7 @@ module Checks
     end
 
     def format_axe_rule_results(results)
-      STATUSES.flat_map do |status|
+      rule_results = STATUSES.flat_map do |status|
         (results[status] || []).map do |rule|
           nodes = rule["nodes"] if status == "violations"
           {
@@ -188,6 +188,8 @@ module Checks
           }
         end
       end
+
+      rule_results.uniq { |rule| rule[:id] }
     end
   end
 end
