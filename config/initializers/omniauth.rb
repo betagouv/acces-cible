@@ -9,8 +9,7 @@ Rails.application.config.middleware.use OmniAuth::Builder do
 
   scope = "openid email given_name usual_name siret organization_label"
 
-  proconnect_options = Rails.application.credentials.dig(:proconnect, Rails.application.staging? ? :staging : Rails.env)
-  provider :proconnect, proconnect_options.to_h.merge(scope:)
+  provider :proconnect, Rails.application.credentials.proconnect.to_h.merge(scope:)
 end
 
 # Make Omniauth compatible with rack_csrf
