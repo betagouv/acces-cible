@@ -52,7 +52,6 @@ RSpec.describe Page do
     allow(Ferrum::Browser).to receive(:new).and_return(ferrum_browser)
     allow(ferrum_browser).to receive(:network).and_return(network)
     allow(network).to receive(:blocklist=)
-    allow(ferrum_browser).to receive(:reset)
     allow(ferrum_browser).to receive(:close)
     allow(ferrum_browser).to receive(:quit)
   end

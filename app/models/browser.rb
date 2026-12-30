@@ -114,8 +114,7 @@ class Browser
         headless: :new,
         timeout: PAGE_TIMEOUT,
         process_timeout: PROCESS_TIMEOUT,
-        pending_connection_errors: false,
-        extensions: [STEALTH_EXTENSION],
+        init_scripts: [STEALTH_EXTENSION],
         browser_options: browser_options
       }.tap do |options|
         if Rails.env.production?
@@ -135,7 +134,7 @@ class Browser
           status: page.network.status,
           error: nil,
           content_type: page.evaluate("document.contentType"),
-          current_url: Link.normalize(page.current_url)
+          current_url: Link.normalize(page.url)
         }
       rescue Ferrum::StatusError, Ferrum::TimeoutError => error
         {
@@ -151,7 +150,7 @@ class Browser
     def page_from_html(html)
       with_page do |page|
         page.content = html
-        page.bypass_csp
+        page.bypass_csp = true
 
         yield(page)
       end
@@ -161,7 +160,7 @@ class Browser
       page_from_html(html) do |page|
         page.add_script_tag(content: script_tag)
 
-        page.evaluate_async(script, PAGE_TIMEOUT)
+        page.evaluate(script, timeout: PAGE_TIMEOUT)
       end
     end
 
@@ -177,7 +176,7 @@ class Browser
       navigation_issue =
         if page.go_to(url).nil?
           "navigation timed out after #{PAGE_TIMEOUT.to_i}s"
-        elsif !page.network.wait_for_idle(timeout: NETWORK_IDLE_TIMEOUT)
+        elsif !page.network.wait_idle(timeout: NETWORK_IDLE_TIMEOUT)
           "network not idle after #{NETWORK_IDLE_TIMEOUT.to_i}s"
         end
       log_pending_requests(page, url, reason: navigation_issue) if navigation_issue
@@ -185,7 +184,7 @@ class Browser
 
     def log_pending_requests(page, url, reason:)
       pendings = page.network.traffic.select(&:pending?)
-      details = pendings.map { |exchange| "#{exchange.request&.type} #{exchange.url}" }.join(", ")
+      details = pendings.map { |exchange| "#{exchange.request&.resource_type} #{exchange.url}" }.join(", ")
 
       Rails.logger.warn("Browser.get: #{reason} on #{url}, #{pendings.size} pending: #{details}")
     end
@@ -206,7 +205,7 @@ class Browser
 
     def with_page
       browser.create_page(new_context: true) do |page|
-        page.headers.set(request_headers)
+        page.network.emulate(user_agent: request_headers["User-Agent"], accept_language: request_headers["Accept-Language"])
         page.network.blocklist = BLOCKED_URL_PATTERNS
         yield(page)
       end

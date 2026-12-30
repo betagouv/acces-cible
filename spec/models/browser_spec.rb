@@ -116,33 +116,32 @@ RSpec.describe Browser do
     subject(:get_result) { described_class.get(url) }
 
     let(:browser_double) { instance_double(Ferrum::Browser) }
-    let(:headers_double) { instance_double(Ferrum::Headers) }
     let(:network_double) { instance_double(Ferrum::Network) }
     let(:page_double) { instance_double(Ferrum::Page) }
 
     before do
       allow(described_class).to receive(:browser).and_return(browser_double)
       allow(browser_double).to receive(:create_page).with(new_context: true).and_yield(page_double)
-      allow(headers_double).to receive(:set)
       allow(network_double).to receive(:blocklist=)
-      allow(network_double).to receive_messages(status: 200, wait_for_idle: true)
+      allow(network_double).to receive(:emulate)
+      allow(network_double).to receive_messages(status: 200, wait_idle: true)
       allow(page_double).to receive(:go_to).with(url).and_return("frame-id")
       allow(page_double).to receive(:evaluate).with("document.contentType").and_return("text/html")
       allow(page_double).to receive(:command).with("DOM.getDocument", depth: 0).and_return({ "root" => { "backendNodeId" => 1 } })
       allow(page_double).to receive(:command).with("DOM.getOuterHTML", backendNodeId: 1, includeShadowDOM: true).and_return({ "outerHTML" => "<html><body>Test</body></html>" })
-      allow(page_double).to receive_messages(headers: headers_double, network: network_double, current_url: url)
+      allow(page_double).to receive_messages(network: network_double, url: url)
       allow(Link).to receive(:normalize).with(url).and_return(url)
     end
 
     it "waits for network idle" do
       get_result
 
-      expect(network_double).to have_received(:wait_for_idle).with(timeout: Browser::NETWORK_IDLE_TIMEOUT).once
+      expect(network_double).to have_received(:wait_idle).with(timeout: Browser::NETWORK_IDLE_TIMEOUT).once
     end
 
     context "when the network does not become idle" do
       before do
-        allow(network_double).to receive_messages(wait_for_idle: false, traffic: [])
+        allow(network_double).to receive_messages(wait_idle: nil, traffic: [])
         allow(Rails.logger).to receive(:warn)
       end
 
@@ -161,7 +160,7 @@ RSpec.describe Browser do
       it "skips the idle wait" do
         get_result
 
-        expect(network_double).not_to have_received(:wait_for_idle)
+        expect(network_double).not_to have_received(:wait_idle)
       end
 
       it "still returns the response data" do
@@ -228,29 +227,28 @@ RSpec.describe Browser do
 
   describe "#with_page" do
     let(:browser_double) { instance_double(Ferrum::Browser) }
-    let(:headers_double) { instance_double(Ferrum::Headers) }
     let(:network_double) { instance_double(Ferrum::Network) }
     let(:page_double) { instance_double(Ferrum::Page) }
 
     before do
       allow(described_class).to receive(:browser).and_return(browser_double)
       allow(browser_double).to receive(:create_page).with(new_context: true).and_yield(page_double)
-      allow(headers_double).to receive(:set)
       allow(network_double).to receive(:blocklist=)
-      allow(page_double).to receive_messages(headers: headers_double, network: network_double)
+      allow(network_double).to receive(:emulate)
+      allow(page_double).to receive(:network).and_return(network_double)
     end
 
     it "yields the created page" do
       expect { |block| described_class.send(:with_page, &block) }.to yield_with_args(page_double)
     end
 
-    it "sets request headers on the page" do
-      request_headers = { "Accept-Language" => "fr" }
-      allow(described_class).to receive(:request_headers).and_return(request_headers)
-
+    it "sets the user agent and language on the page" do
       described_class.send(:with_page) { |p| "result" }
 
-      expect(headers_double).to have_received(:set).with(request_headers)
+      expect(network_double).to have_received(:emulate).with(
+        user_agent: described_class::REQUEST_HEADERS["User-Agent"],
+        accept_language: described_class::REQUEST_HEADERS["Accept-Language"]
+      )
     end
 
     it "sets the blocklist on the page" do
